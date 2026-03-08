@@ -1,0 +1,1364 @@
+"""High-quality seed examples for token-compression fine-tuning.
+
+Each example is a dict with:
+    instruction – a sloppy, verbose user prompt
+    output      – a concise, token-compressed, structured prompt
+"""
+
+from __future__ import annotations
+
+SEED_EXAMPLES: list[dict[str, str]] = [
+    # ── Coding & Debugging ──────────────────────────────────────────────
+    {
+        "instruction": (
+            "Hey, so I've been trying to write a Python script that reads a CSV "
+            "file and then groups the rows by a specific column, and then for each "
+            "group it calculates the average of another numeric column. I keep "
+            "getting errors and I'm not sure what I'm doing wrong. Could you "
+            "please help me write something that works? Also it would be nice if "
+            "you could use pandas because I heard that's the best library for "
+            "this kind of thing. Thanks so much!"
+        ),
+        "output": (
+            "Role: Python developer\n"
+            "Task: Read CSV → group by column → compute per-group mean of numeric column.\n"
+            "Requirements: Use pandas; accept column names as parameters; handle missing values.\n"
+            "Output: Complete, runnable Python function with example usage."
+        ),
+    },
+    {
+        "instruction": (
+            "I have a JavaScript function that's supposed to debounce user input "
+            "in a search box but it fires on every keystroke instead. I think it "
+            "might be something to do with closures or maybe the way I'm using "
+            "setTimeout? I've been Googling for hours and trying different things "
+            "but nothing works. Can you please help me fix this? I'd really "
+            "appreciate it if you could explain what's going wrong too."
+        ),
+        "output": (
+            "Role: JS/front-end engineer\n"
+            "Task: Debug a debounce function for search-box input.\n"
+            "Likely issue: stale closure or missing clearTimeout.\n"
+            "Constraints: Vanilla JS; explain root cause; provide corrected debounce implementation.\n"
+            "Output: Fixed function + brief explanation."
+        ),
+    },
+    # ── Data Analysis & Formatting ──────────────────────────────────────
+    {
+        "instruction": (
+            "Hi there! I have a really large JSON file that contains sales data "
+            "for the past year. Each record has fields like date, product_id, "
+            "quantity, and price. I need to convert this into a clean Excel "
+            "spreadsheet with a summary sheet that shows total revenue per month "
+            "and another sheet with the raw data sorted by date. Could you write "
+            "me a Python script to do this? I'd prefer if you use openpyxl or "
+            "xlsxwriter. Oh and please make sure the dates are formatted nicely. "
+            "Thank you!"
+        ),
+        "output": (
+            "Role: Data engineer\n"
+            "Task: JSON → Excel workbook with two sheets.\n"
+            "Sheet 1: Raw data sorted by date (formatted dates).\n"
+            "Sheet 2: Monthly revenue summary (sum of quantity×price per month).\n"
+            "Libraries: pandas + openpyxl.\n"
+            "Input fields: date, product_id, quantity, price.\n"
+            "Output: Runnable Python script; handle large files efficiently."
+        ),
+    },
+    # ── Logical Reasoning & Math ────────────────────────────────────────
+    {
+        "instruction": (
+            "I'm struggling with a dynamic programming problem. The problem says "
+            "given a list of positive integers, find the longest increasing "
+            "subsequence. I know there's an O(n^2) DP solution and an O(n log n) "
+            "solution with binary search. Could you please explain both approaches "
+            "step by step and then write Python implementations for each? I want "
+            "to really understand how the state transition works in the DP table. "
+            "If you could also include time and space complexity analysis that "
+            "would be amazing."
+        ),
+        "output": (
+            "Role: Algorithm tutor\n"
+            "Task: Explain & implement Longest Increasing Subsequence (LIS).\n"
+            "Cover:\n"
+            "1. O(n²) DP – state definition, recurrence, code.\n"
+            "2. O(n log n) patience-sorting approach – code.\n"
+            "For each: time & space complexity.\n"
+            "Language: Python. Include comments on state transitions."
+        ),
+    },
+    # ── General Q&A & Summarization ─────────────────────────────────────
+    {
+        "instruction": (
+            "Can you please summarize the key differences between REST and "
+            "GraphQL APIs? I've read a bunch of articles but I'm still confused "
+            "about when to use which one. It would be great if you could give me "
+            "a comparison table and maybe some real-world scenarios where one is "
+            "clearly better than the other. Also I'd love to know about any "
+            "performance trade-offs and how things like caching work differently "
+            "between the two. Thank you so much for your help!"
+        ),
+        "output": (
+            "Task: Compare REST vs GraphQL.\n"
+            "Format: Comparison table + scenario recommendations.\n"
+            "Cover: data fetching, over/under-fetching, caching strategies, "
+            "performance trade-offs, tooling maturity.\n"
+            "Include 2–3 concrete scenarios with a clear recommendation each."
+        ),
+    },
+    # ── Professional Writing ────────────────────────────────────────────
+    {
+        "instruction": (
+            "I need to write a professional email to a potential client about our "
+            "new SaaS product launch. The product is a project management tool "
+            "targeted at mid-size tech companies. I want the email to sound "
+            "professional but not too stiff, and it should highlight three key "
+            "features: real-time collaboration, AI-powered task prioritization, "
+            "and seamless integration with existing tools like Slack and Jira. "
+            "Could you draft this for me? Keep it concise, maybe 150-200 words. "
+            "Thanks!"
+        ),
+        "output": (
+            "Role: B2B copywriter\n"
+            "Task: Draft client outreach email for SaaS launch.\n"
+            "Product: Project-management tool for mid-size tech companies.\n"
+            "Highlight: (1) real-time collaboration, (2) AI task prioritization, "
+            "(3) Slack/Jira integration.\n"
+            "Tone: Professional, approachable.\n"
+            "Length: 150–200 words."
+        ),
+    },
+    # ── DevOps / Infrastructure ─────────────────────────────────────────
+    {
+        "instruction": (
+            "I'm trying to set up a Docker Compose configuration for a web "
+            "application that has a React frontend, a FastAPI backend, a "
+            "PostgreSQL database, and a Redis cache. I want the services to be "
+            "on the same network, with environment variables for database "
+            "credentials, and I need persistent volumes for the database. Could "
+            "you also add health checks and restart policies? I've never really "
+            "done this before so please make it complete and well-commented. "
+            "Thanks a lot!"
+        ),
+        "output": (
+            "Task: Write docker-compose.yml.\n"
+            "Services: React (frontend), FastAPI (backend), PostgreSQL, Redis.\n"
+            "Requirements: shared network; env-vars for DB creds; persistent volume for Postgres; "
+            "health checks on all services; restart: unless-stopped.\n"
+            "Output: Complete, annotated docker-compose.yml."
+        ),
+    },
+    # ── Prompt with Code Snippet ────────────────────────────────────────
+    {
+        "instruction": (
+            "I have this piece of code and it's running really slowly. It's a "
+            "nested loop that checks for duplicate items in a list:\n"
+            "```python\n"
+            "def find_dupes(lst):\n"
+            "    dupes = []\n"
+            "    for i in range(len(lst)):\n"
+            "        for j in range(i+1, len(lst)):\n"
+            "            if lst[i] == lst[j] and lst[i] not in dupes:\n"
+            "                dupes.append(lst[i])\n"
+            "    return dupes\n"
+            "```\n"
+            "Can you help me optimize this? It needs to handle lists with "
+            "millions of elements. Please keep the function signature the same."
+        ),
+        "output": (
+            "Role: Performance engineer\n"
+            "Task: Optimize find_dupes(lst) from O(n²) to O(n).\n"
+            "Constraint: Keep signature `find_dupes(lst) -> list`.\n"
+            "Scale: millions of elements.\n"
+            "Approach hint: Counter or set-based single-pass.\n"
+            "Output: Optimized function + brief big-O note."
+        ),
+    },
+    # ── Data Science / ML ───────────────────────────────────────────────
+    {
+        "instruction": (
+            "I want to build a simple binary classification model using "
+            "scikit-learn. My dataset is a CSV with about 50,000 rows and "
+            "20 features, some numeric and some categorical. The target column "
+            "is called 'is_fraud'. I need proper preprocessing including handling "
+            "missing values, encoding categorical features, and scaling numeric "
+            "ones. Then train a model, evaluate it with precision, recall, F1, "
+            "and AUC-ROC, and output a classification report. Could you also add "
+            "cross-validation? I'm using Python 3.10. Please write clean, "
+            "production-quality code."
+        ),
+        "output": (
+            "Role: ML engineer\n"
+            "Task: Binary classification pipeline – target 'is_fraud'.\n"
+            "Data: CSV, 50K rows, 20 features (mixed types).\n"
+            "Pipeline: impute missing → encode categoricals (OneHot/OrdinalEncoder) "
+            "→ scale numerics → classifier (e.g., LogisticRegression/XGBoost).\n"
+            "Eval: precision, recall, F1, AUC-ROC, classification_report, 5-fold CV.\n"
+            "Requirements: scikit-learn; clean, modular code; Python 3.10."
+        ),
+    },
+    # ── Regex / Text Processing ─────────────────────────────────────────
+    {
+        "instruction": (
+            "Hey, I need a regular expression that can validate email addresses. "
+            "But not just a simple one – I need it to handle edge cases like "
+            "subdomains, plus signs in the local part, hyphens in domain names, "
+            "and it should reject things like double dots or addresses that start "
+            "with a dot. Also, can you write a small Python function that uses "
+            "this regex and returns True or False? I want it to be RFC 5322 "
+            "compliant or at least close to it. Please and thank you!"
+        ),
+        "output": (
+            "Task: Build a near-RFC-5322 email validation regex in Python.\n"
+            "Must handle: subdomains, `+` tags, hyphenated domains.\n"
+            "Must reject: leading dots, consecutive dots, invalid TLDs.\n"
+            "Output: Compiled regex + `validate_email(addr) -> bool` function with test cases."
+        ),
+    },
+    # ── API Design ──────────────────────────────────────────────────────
+    {
+        "instruction": (
+            "So I want to design a RESTful API for a simple blog application. "
+            "It should have endpoints for creating, reading, updating, and "
+            "deleting blog posts. Each post has a title, body, author, tags, "
+            "and timestamps. I also need pagination for listing posts, and "
+            "filtering by tag or author. Oh and authentication too, like JWT "
+            "tokens. Could you also include proper HTTP status codes and error "
+            "responses? I'm using Node.js with Express but I just need the "
+            "API design document, not the implementation. Thanks!"
+        ),
+        "output": (
+            "Task: Design RESTful API spec for a blog platform.\n"
+            "Resources: Post (title, body, author, tags, created_at, updated_at).\n"
+            "Endpoints: CRUD for /posts; list with pagination (?page, ?limit); "
+            "filter by ?tag, ?author.\n"
+            "Auth: JWT bearer tokens.\n"
+            "Include: HTTP status codes, error response schema.\n"
+            "Framework context: Express/Node.js.\n"
+            "Output: API design doc (no implementation)."
+        ),
+    },
+    # ── Database ────────────────────────────────────────────────────────
+    {
+        "instruction": (
+            "Hi, I need to write a complex SQL query. I have three tables: "
+            "orders, customers, and products. I want to find the top 10 "
+            "customers by total spend in the last 90 days, but only include "
+            "customers who have placed at least 3 orders. For each customer "
+            "I need their name, email, total spend, order count, and their "
+            "most frequently purchased product. This is for PostgreSQL. I'm "
+            "really struggling with the window functions and subqueries "
+            "needed for the most frequent product part. Could you help me "
+            "write this step by step?"
+        ),
+        "output": (
+            "Role: SQL/PostgreSQL expert\n"
+            "Task: Query top 10 customers by spend (last 90 days, min 3 orders).\n"
+            "Tables: orders, customers, products.\n"
+            "Output columns: name, email, total_spend, order_count, top_product.\n"
+            "Techniques: CTE/subquery for aggregation; window function (RANK/ROW_NUMBER) "
+            "for most-frequent product.\n"
+            "Output: Step-by-step PostgreSQL query with comments."
+        ),
+    },
+    # ── Testing ─────────────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I've written a shopping cart module in Python and I need to add "
+            "unit tests for it. The cart has methods for add_item, remove_item, "
+            "get_total, apply_discount, and checkout. I want comprehensive "
+            "tests using pytest with fixtures, parametrize for edge cases, "
+            "and mocking for the payment gateway in checkout. I've never "
+            "done mocking before so please explain that part clearly. "
+            "Also could you show me how to measure code coverage? I want "
+            "at least 90% coverage. Thank you so much!"
+        ),
+        "output": (
+            "Role: QA/test engineer\n"
+            "Task: Write pytest suite for shopping cart module.\n"
+            "Methods to test: add_item, remove_item, get_total, apply_discount, checkout.\n"
+            "Requirements: fixtures for cart setup; @pytest.mark.parametrize for edge cases; "
+            "unittest.mock.patch for payment gateway in checkout.\n"
+            "Include: coverage setup (pytest-cov, target ≥90%).\n"
+            "Output: Complete test file + brief mocking explanation."
+        ),
+    },
+    # ── Security ────────────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I'm building a web application and I'm worried about security. "
+            "Can you do a thorough review of my Flask API endpoint that "
+            "handles user registration? It takes username, email, and "
+            "password from a JSON payload. I want to know about any "
+            "potential vulnerabilities like SQL injection, XSS, weak "
+            "password storage, and CSRF issues. Then please rewrite the "
+            "endpoint with all the security best practices applied. I'm "
+            "using SQLAlchemy and I store passwords but I'm not sure if "
+            "I'm hashing them correctly."
+        ),
+        "output": (
+            "Role: Security engineer\n"
+            "Task: Audit + rewrite Flask user-registration endpoint.\n"
+            "Stack: Flask, SQLAlchemy.\n"
+            "Check for: SQL injection, XSS, CSRF, weak password hashing, "
+            "input validation, rate limiting.\n"
+            "Apply: bcrypt/argon2 hashing, parameterized queries, input sanitization, "
+            "CSRF tokens, rate limiting.\n"
+            "Output: Vulnerability list + secured endpoint code."
+        ),
+    },
+    # ── CLI Tool ────────────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I want to create a command-line tool that watches a directory "
+            "for changes and automatically runs a set of commands whenever "
+            "a file is modified. Kind of like nodemon but more general "
+            "purpose. It should support glob patterns to filter which files "
+            "to watch, have a debounce so it doesn't fire too rapidly, and "
+            "let me specify the commands in a config file. I want it in "
+            "Python using watchdog or similar. Can you build this for me? "
+            "It should be installable with pip and have a proper CLI with "
+            "argparse or click."
+        ),
+        "output": (
+            "Task: Build a Python CLI file-watcher (like nodemon).\n"
+            "Features: glob-based file filtering; debounced change detection; "
+            "configurable commands (YAML/JSON config file).\n"
+            "Stack: Python, watchdog, click (CLI).\n"
+            "Requirements: pip-installable (setup.py/pyproject.toml); "
+            "debounce interval configurable.\n"
+            "Output: Complete project structure + code."
+        ),
+    },
+    # ── Frontend / CSS ──────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I'm trying to make a responsive navigation bar using just HTML "
+            "and CSS, no JavaScript. It should have a logo on the left, "
+            "navigation links in the center, and a call-to-action button on "
+            "the right. On mobile it should collapse into a hamburger menu. "
+            "Wait, can you even do a hamburger menu without JavaScript? If "
+            "not, minimal vanilla JS is fine. I want it to look modern and "
+            "clean, using flexbox or grid. Dark mode support would be a "
+            "nice bonus. Can you write the complete HTML and CSS for this?"
+        ),
+        "output": (
+            "Task: Build responsive navbar (HTML + CSS, minimal JS if needed).\n"
+            "Layout: logo (left), nav links (center), CTA button (right).\n"
+            "Mobile: hamburger menu (CSS checkbox hack or minimal vanilla JS).\n"
+            "Techniques: Flexbox/Grid; media queries.\n"
+            "Bonus: CSS custom properties for dark mode toggle.\n"
+            "Output: Complete HTML + CSS (+ minimal JS if required)."
+        ),
+    },
+    # ── Async / Concurrency ─────────────────────────────────────────────
+    {
+        "instruction": (
+            "I need to write a Python script that fetches data from about "
+            "100 different API endpoints concurrently. Right now I'm doing "
+            "it sequentially with requests and it takes forever. I've heard "
+            "about asyncio and aiohttp but I've never used them before. "
+            "Could you convert my sequential code to async? I also need "
+            "proper error handling for timeouts and failed requests, maybe "
+            "retry logic, and I want to limit concurrency to 20 at a time "
+            "so I don't overwhelm the server. A progress bar would be nice "
+            "too. Please show me the full code. Thanks!"
+        ),
+        "output": (
+            "Task: Convert sequential API fetcher to async with concurrency control.\n"
+            "Stack: Python asyncio + aiohttp.\n"
+            "Requirements: semaphore (max 20 concurrent); retry on timeout/failure "
+            "(exponential backoff); progress bar (tqdm/asyncio-compatible).\n"
+            "Input: list of ~100 URLs.\n"
+            "Output: Full async script with error handling + usage example."
+        ),
+    },
+    # ── System Design ───────────────────────────────────────────────────
+    {
+        "instruction": (
+            "Can you help me design a URL shortener service like bit.ly? "
+            "I want to understand the full system architecture. How would "
+            "you handle the URL encoding, what database would you use, how "
+            "do you handle redirects efficiently, and what about analytics "
+            "like click counting and geographic data? Also how would you "
+            "scale this to handle millions of requests per day? What about "
+            "caching? I have a system design interview coming up and I want "
+            "to be prepared to discuss all the trade-offs. Please be very "
+            "thorough and cover all the important aspects."
+        ),
+        "output": (
+            "Task: System design – URL shortener (bit.ly-style).\n"
+            "Cover:\n"
+            "1. URL encoding: base62 hash or counter-based ID.\n"
+            "2. Storage: key-value store (Redis) + relational DB (PostgreSQL).\n"
+            "3. Redirect flow: 301 vs 302, caching layer.\n"
+            "4. Analytics: click count, geo (via IP), async event pipeline.\n"
+            "5. Scaling: horizontal, CDN, read replicas, consistent hashing.\n"
+            "Format: Architecture diagram description + trade-off discussion."
+        ),
+    },
+    # ── Terraform / IaC ─────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I need to set up a Terraform configuration that creates an AWS "
+            "VPC with public and private subnets across two availability "
+            "zones, a NAT gateway, an application load balancer, and an "
+            "ECS Fargate cluster running a containerized application. I "
+            "also want an RDS PostgreSQL instance in the private subnet "
+            "with automatic backups. Please use modules where it makes "
+            "sense and include variables for things like CIDR blocks and "
+            "instance sizes so it's reusable. I'm new to Terraform so "
+            "comments would be helpful."
+        ),
+        "output": (
+            "Task: Write Terraform config for AWS infrastructure.\n"
+            "Resources: VPC (2 AZs, public + private subnets), NAT gateway, "
+            "ALB, ECS Fargate cluster + service, RDS PostgreSQL (private subnet, auto-backup).\n"
+            "Design: Modular (VPC module, ECS module, RDS module); "
+            "parameterized via variables (CIDR, instance size, etc.).\n"
+            "Output: Annotated .tf files, production-ready."
+        ),
+    },
+    # ── Explanation / Teaching ───────────────────────────────────────────
+    {
+        "instruction": (
+            "I've been learning about design patterns and I keep getting "
+            "confused between the Factory pattern, Abstract Factory pattern, "
+            "and the Builder pattern. They all seem to be about creating "
+            "objects but I don't understand when to use which one. Could "
+            "you explain each one with a real-world analogy and then show "
+            "me Python examples for each? It would be really helpful if "
+            "the examples were all related to the same domain, like maybe "
+            "building different types of vehicles, so I can see the "
+            "differences clearly. Please keep the explanations simple, "
+            "I'm an intermediate Python developer."
+        ),
+        "output": (
+            "Role: Software design tutor\n"
+            "Task: Compare Factory vs Abstract Factory vs Builder patterns.\n"
+            "For each: real-world analogy; when to use; Python example.\n"
+            "Unifying domain: Vehicle construction (car, truck, motorcycle).\n"
+            "Audience: Intermediate Python developer.\n"
+            "Output: Explanations + 3 code examples in same domain."
+        ),
+    },
+    # ── Data Pipeline / ETL ─────────────────────────────────────────────
+    {
+        "instruction": (
+            "I'm working on a data pipeline that needs to extract data from "
+            "a REST API, transform it by cleaning up dates, handling nulls, "
+            "normalizing string fields, computing some derived columns, and "
+            "then load it into a PostgreSQL database. The API returns paginated "
+            "JSON. I want the pipeline to be idempotent so I can re-run it "
+            "safely, and I need logging for each stage. Should I use Luigi, "
+            "Airflow, Prefect, or just plain Python? I'd prefer something "
+            "lightweight. Can you write the whole thing? Python 3.10+."
+        ),
+        "output": (
+            "Task: Build lightweight ETL pipeline (API → PostgreSQL).\n"
+            "Extract: Paginated REST API (JSON).\n"
+            "Transform: Clean dates, handle nulls, normalize strings, derived columns.\n"
+            "Load: PostgreSQL (upsert for idempotency).\n"
+            "Requirements: Idempotent; per-stage logging; lightweight (plain Python, no Airflow).\n"
+            "Python 3.10+.\n"
+            "Output: Complete ETL script with logging and upsert logic."
+        ),
+    },
+    # ── Git / Version Control ───────────────────────────────────────────
+    {
+        "instruction": (
+            "So I accidentally committed a large binary file to my git "
+            "repository and pushed it. Now the repo is huge and cloning "
+            "takes forever. I've already removed the file in a later "
+            "commit but it's still in the history. How do I completely "
+            "remove this file from the entire git history? I've heard "
+            "about git filter-branch and BFG Repo-Cleaner but I'm scared "
+            "of messing up the repo. Can you walk me through the safest "
+            "approach step by step? Also how do I make sure my teammates "
+            "don't have issues after I force push?"
+        ),
+        "output": (
+            "Task: Remove large binary from entire Git history.\n"
+            "Options: BFG Repo-Cleaner (recommended) vs git filter-repo.\n"
+            "Steps: backup → identify file → purge from history → "
+            "force push → team coordination.\n"
+            "Include: Safety precautions; teammate re-clone instructions; "
+            ".gitignore addition to prevent recurrence.\n"
+            "Output: Step-by-step guide with exact commands."
+        ),
+    },
+    # ── Monitoring / Observability ──────────────────────────────────────
+    {
+        "instruction": (
+            "I want to add proper monitoring and alerting to my Python "
+            "Django application running in production. I need to track "
+            "response times, error rates, database query performance, "
+            "and memory usage. I've heard about Prometheus and Grafana "
+            "but never set them up. Could you help me set up the whole "
+            "stack? I need Django middleware for metrics, a Prometheus "
+            "exporter, Grafana dashboards, and alert rules for when "
+            "error rate exceeds 5% or response time exceeds 2 seconds. "
+            "I'm running everything in Docker containers."
+        ),
+        "output": (
+            "Task: Set up monitoring stack for Django in Docker.\n"
+            "Stack: Prometheus + Grafana + django-prometheus.\n"
+            "Metrics: response times, error rates, DB query time, memory.\n"
+            "Setup:\n"
+            "1. Django middleware (django-prometheus).\n"
+            "2. Prometheus config (scrape targets).\n"
+            "3. Grafana dashboard (4 panels).\n"
+            "4. Alerts: error_rate > 5%, p95_latency > 2s.\n"
+            "Output: Docker Compose + config files + dashboard JSON."
+        ),
+    },
+    # ── Mobile / React Native ───────────────────────────────────────────
+    {
+        "instruction": (
+            "I'm building a React Native app and I need to implement a "
+            "pull-to-refresh FlatList that loads data from an API with "
+            "infinite scroll pagination. It should show a loading spinner "
+            "at the bottom when fetching more items and display an error "
+            "message with a retry button if the network request fails. "
+            "I also want to cache the data locally so it's available "
+            "offline. Could you write this component using functional "
+            "components with hooks? I'm using TypeScript. Make sure to "
+            "handle all the loading states properly. Thanks a lot!"
+        ),
+        "output": (
+            "Task: React Native FlatList with pull-to-refresh + infinite scroll.\n"
+            "Features: pagination, bottom loading spinner, error/retry UI, "
+            "offline cache (AsyncStorage).\n"
+            "Stack: React Native, TypeScript, functional components + hooks.\n"
+            "Handle: loading/error/empty states.\n"
+            "Output: Complete typed component with hook for data fetching."
+        ),
+    },
+    # ── Refactoring ─────────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I have a 500-line Python function that handles user signup, "
+            "sends a welcome email, creates a Stripe subscription, logs "
+            "the event, and updates the analytics. It's become impossible "
+            "to test or maintain. Can you refactor it following SOLID "
+            "principles? I want it broken into single-responsibility "
+            "classes and functions, with dependency injection so I can "
+            "unit test each piece. Keep the external behavior the same "
+            "but make the code clean and testable. Use type hints "
+            "throughout."
+        ),
+        "output": (
+            "Role: Senior Python developer\n"
+            "Task: Refactor monolithic signup function → SOLID architecture.\n"
+            "Current: 500-line function (signup + email + Stripe + logging + analytics).\n"
+            "Target: Single-responsibility classes; dependency injection; typed interfaces.\n"
+            "Constraint: Preserve external behavior.\n"
+            "Output: Refactored modules/classes with type hints + example test."
+        ),
+    },
+    # ── Kubernetes ──────────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I need to deploy a microservice to Kubernetes. The service is "
+            "a Python FastAPI app in a Docker container. I need a Deployment "
+            "with 3 replicas, a Service to expose it internally, an Ingress "
+            "with TLS termination, a ConfigMap for app settings, a Secret "
+            "for the database password, resource limits, readiness and "
+            "liveness probes, and an HPA that scales based on CPU. I'm "
+            "fairly new to Kubernetes so please include comments explaining "
+            "each resource and how they connect. Also best practices for "
+            "a production setup."
+        ),
+        "output": (
+            "Task: Write Kubernetes manifests for FastAPI microservice.\n"
+            "Resources: Deployment (3 replicas), Service (ClusterIP), "
+            "Ingress (TLS), ConfigMap, Secret, HPA (CPU-based).\n"
+            "Include: resource limits/requests; readiness + liveness probes; "
+            "comments on each resource; production best practices.\n"
+            "Output: Complete annotated YAML manifests."
+        ),
+    },
+    # ── Scripting / Automation ──────────────────────────────────────────
+    {
+        "instruction": (
+            "Every morning I manually check 5 different websites for price "
+            "drops on products I'm interested in. It takes about 20 minutes. "
+            "Can you write me a Python script that automatically scrapes "
+            "these prices, compares them to my target prices, and sends me "
+            "an email notification if any price drops below my target? I "
+            "want it to run as a cron job. The websites are standard "
+            "e-commerce pages with the price in a span tag. I'll provide "
+            "the URLs and CSS selectors. Please use BeautifulSoup and "
+            "handle cases where the page structure changes."
+        ),
+        "output": (
+            "Task: Build price-monitoring scraper with email alerts.\n"
+            "Input: Config file with URLs, CSS selectors, target prices.\n"
+            "Stack: Python, BeautifulSoup, requests, smtplib.\n"
+            "Logic: Scrape → compare to targets → email if below threshold.\n"
+            "Robustness: Handle selector changes gracefully; retry on failures; logging.\n"
+            "Deployment: cron-compatible script.\n"
+            "Output: Complete script + sample config + cron setup instructions."
+        ),
+    },
+    # ── Performance / Benchmarking ──────────────────────────────────────
+    {
+        "instruction": (
+            "I have a Python function that processes images and it's too "
+            "slow for my use case. I need to benchmark it properly first "
+            "to find the bottleneck. Then I want to try different "
+            "optimization strategies: NumPy vectorization, multiprocessing, "
+            "Cython, and maybe even GPU with CuPy. Could you set up a "
+            "proper benchmarking framework that tests each approach on "
+            "the same input and generates a comparison table with timing "
+            "results? I'm processing batches of 1000 RGB images, each "
+            "512x512 pixels."
+        ),
+        "output": (
+            "Task: Benchmark + optimize image-processing function.\n"
+            "Input: 1000 RGB images, 512×512.\n"
+            "Approaches to compare: baseline, NumPy vectorized, multiprocessing, "
+            "Cython, CuPy (GPU).\n"
+            "Output: Benchmarking framework (timeit/perf_counter) + comparison table; "
+            "implementation for each optimization strategy."
+        ),
+    },
+    # ── Short conversational → compressed ───────────────────────────────
+    {
+        "instruction": (
+            "Hey can you help me write a function to reverse a linked list? "
+            "I know there's an iterative and recursive way. Just the Python "
+            "code please, nothing fancy."
+        ),
+        "output": (
+            "Task: Reverse a singly linked list in Python.\n"
+            "Provide: iterative + recursive implementations.\n"
+            "Output: Code only, minimal."
+        ),
+    },
+    {
+        "instruction": (
+            "What's the difference between a process and a thread? I keep "
+            "mixing them up. Can you explain it simply with maybe a table "
+            "comparing them?"
+        ),
+        "output": (
+            "Task: Explain process vs thread differences.\n"
+            "Format: Comparison table + concise summary.\n"
+            "Level: Beginner-friendly."
+        ),
+    },
+    # ── Authentication / OAuth ──────────────────────────────────────────
+    {
+        "instruction": (
+            "I'm building a web app and I want users to be able to log in "
+            "with their Google account. I've heard of OAuth 2.0 and OpenID "
+            "Connect but I find the whole flow really confusing with the "
+            "authorization codes and tokens and redirect URIs. Can you "
+            "explain the full flow step by step and then write the code "
+            "for a FastAPI backend that handles Google OAuth login? I need "
+            "it to create a user in my database on first login and return "
+            "a JWT session token. Please handle all the error cases too. "
+            "I'm really lost here, thank you."
+        ),
+        "output": (
+            "Task: Implement Google OAuth 2.0 login in FastAPI.\n"
+            "Flow: Authorization code grant → token exchange → user info → "
+            "DB upsert → JWT session.\n"
+            "Include: Step-by-step flow explanation; redirect URI setup; "
+            "error handling (invalid state, token failure).\n"
+            "Output: FastAPI routes + Google OAuth integration code."
+        ),
+    },
+    # ── WebSocket ───────────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I need to build a real-time chat feature for my web app. I "
+            "want to use WebSockets so messages appear instantly without "
+            "polling. The backend is Python with FastAPI and the frontend "
+            "is React. I need multiple chat rooms, typing indicators, "
+            "online user lists, and message history loaded from a database "
+            "when you join a room. I also want to handle disconnections "
+            "gracefully. I've never worked with WebSockets before so "
+            "please be thorough. Can you give me both the backend and "
+            "frontend code? Thanks so much!"
+        ),
+        "output": (
+            "Task: Build real-time chat with WebSockets.\n"
+            "Backend: FastAPI WebSocket endpoint.\n"
+            "Frontend: React WebSocket client.\n"
+            "Features: Multiple rooms, typing indicators, online users list, "
+            "message history from DB on join, reconnection handling.\n"
+            "Output: Backend + frontend code with connection management."
+        ),
+    },
+    # ── GraphQL ─────────────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I want to switch my REST API to GraphQL but I'm not sure "
+            "where to start. I have a Node.js Express backend with three "
+            "resources: users, posts, and comments. Users have many posts, "
+            "posts have many comments. I need queries to fetch users with "
+            "their posts, posts with comments, and mutations for CRUD "
+            "operations. I also want to add authentication middleware and "
+            "pagination. Could you set up the full GraphQL server using "
+            "Apollo Server? I need the type definitions, resolvers, and "
+            "an example of how to call the API from the frontend."
+        ),
+        "output": (
+            "Task: Migrate REST → GraphQL (Apollo Server, Node.js/Express).\n"
+            "Schema: User → Posts → Comments (one-to-many relations).\n"
+            "Requirements: Queries (nested fetching), CRUD mutations, "
+            "auth middleware, cursor-based pagination.\n"
+            "Output: Type defs, resolvers, server setup, frontend query examples."
+        ),
+    },
+    # ── Logging / Structured Logs ───────────────────────────────────────
+    {
+        "instruction": (
+            "My application logs are a mess. I'm using print statements "
+            "everywhere and when something goes wrong in production I can't "
+            "find anything useful. I want to set up proper structured "
+            "logging with Python's logging module. I need JSON-formatted "
+            "logs with fields like timestamp, level, module, request_id, "
+            "and user_id. I also want log rotation, different log levels "
+            "for different modules, and integration with my FastAPI app "
+            "so each request gets a correlation ID. Can you set all this "
+            "up? Also how would I send these logs to something like ELK "
+            "or CloudWatch?"
+        ),
+        "output": (
+            "Task: Set up structured JSON logging for Python/FastAPI.\n"
+            "Features: JSON format (timestamp, level, module, request_id, user_id); "
+            "log rotation; per-module log levels; request correlation ID middleware.\n"
+            "Integrations: ELK / CloudWatch shipping guidance.\n"
+            "Output: Logging config + FastAPI middleware + shipping setup."
+        ),
+    },
+    # ── Machine Learning Deployment ─────────────────────────────────────
+    {
+        "instruction": (
+            "I've trained a PyTorch image classification model and now I "
+            "need to deploy it as an API. I want a FastAPI endpoint that "
+            "accepts an image file upload, preprocesses it the same way "
+            "I did during training, runs inference, and returns the "
+            "predicted class and confidence score. I also need to handle "
+            "batching for efficiency, add input validation to reject "
+            "non-image files, and serve the model on GPU if available "
+            "but fall back to CPU. Health check endpoint too. Can you "
+            "write production-quality code with proper error handling? "
+            "Also how would I containerize this with Docker?"
+        ),
+        "output": (
+            "Task: Deploy PyTorch image classifier as FastAPI service.\n"
+            "Endpoint: POST /predict (image upload) → {class, confidence}.\n"
+            "Features: GPU/CPU auto-detect; input validation; batching; "
+            "health check endpoint.\n"
+            "Containerization: Dockerfile included.\n"
+            "Output: Production FastAPI app + Dockerfile."
+        ),
+    },
+    # ── Caching Strategies ──────────────────────────────────────────────
+    {
+        "instruction": (
+            "My Django app is getting slow because it keeps hitting the "
+            "database for the same queries over and over. I want to add "
+            "caching but I'm not sure about the best strategy. Should I "
+            "use Redis or Memcached? I need to cache database query "
+            "results, full page responses for anonymous users, and "
+            "partial template fragments. I also need cache invalidation "
+            "when data changes, and I want to use different TTLs for "
+            "different types of data. Could you set all this up with "
+            "Django's caching framework and Redis? Show me the settings "
+            "configuration and example usage for each caching level."
+        ),
+        "output": (
+            "Task: Implement multi-level caching in Django with Redis.\n"
+            "Levels: query result cache, full-page cache (anonymous), "
+            "template fragment cache.\n"
+            "Requirements: Redis backend; cache invalidation on data change; "
+            "per-type TTLs.\n"
+            "Output: Django settings + cache decorators + invalidation signals + examples."
+        ),
+    },
+    # ── CI/CD Pipeline ──────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I need to set up a CI/CD pipeline using GitHub Actions for "
+            "my Python web application. When someone opens a PR it should "
+            "run linting with ruff, type checking with mypy, and the full "
+            "test suite with pytest. When code is merged to main it should "
+            "build a Docker image, push it to ECR, and deploy to ECS. "
+            "I also want Slack notifications on failure. Can you write the "
+            "complete workflow files? I have separate staging and production "
+            "environments and I want manual approval for production "
+            "deployments. Please include caching for pip dependencies to "
+            "make it fast."
+        ),
+        "output": (
+            "Task: Write GitHub Actions CI/CD workflows.\n"
+            "PR workflow: ruff lint, mypy type check, pytest (with pip cache).\n"
+            "Deploy workflow: Docker build → ECR push → ECS deploy.\n"
+            "Environments: staging (auto), production (manual approval).\n"
+            "Notifications: Slack on failure.\n"
+            "Output: Complete .github/workflows YAML files."
+        ),
+    },
+    # ── State Management / Redux ────────────────────────────────────────
+    {
+        "instruction": (
+            "I have a React app and the state management has become a "
+            "nightmare. I'm prop drilling everywhere and lifting state up "
+            "5 levels. I want to migrate to Redux Toolkit but I'm not "
+            "sure how to structure it. I have user authentication state, "
+            "a shopping cart, product listings with filters and pagination, "
+            "and notification toasts. Can you show me how to set up the "
+            "store with slices for each feature, async thunks for API "
+            "calls, and how to use selectors and RTK Query for the "
+            "product listing? I'm using TypeScript."
+        ),
+        "output": (
+            "Task: Set up Redux Toolkit store for React e-commerce app (TypeScript).\n"
+            "Slices: auth, cart, products (with filters/pagination), notifications.\n"
+            "Features: createAsyncThunk for API; createSelector for derived state; "
+            "RTK Query for product listing.\n"
+            "Output: Store config + slice files + typed hooks + usage examples."
+        ),
+    },
+    # ── Networking / DNS ────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I just bought a domain name and I want to understand how to "
+            "set up DNS records properly. I need to point the apex domain "
+            "and www subdomain to my web server, set up email with Google "
+            "Workspace which requires MX records and SPF and DKIM and DMARC "
+            "records. I also want to add a subdomain for my staging "
+            "environment and another for my API. And what's the deal with "
+            "TTL values? How low should they be? This is all really "
+            "confusing to me. Can you give me the complete DNS "
+            "configuration I need and explain what each record does?"
+        ),
+        "output": (
+            "Task: Complete DNS setup guide for domain.\n"
+            "Records needed:\n"
+            "- A/AAAA: apex + www → web server.\n"
+            "- CNAME: staging, api subdomains.\n"
+            "- MX + SPF + DKIM + DMARC: Google Workspace email.\n"
+            "- TTL recommendations per record type.\n"
+            "Output: Full DNS record table with explanations."
+        ),
+    },
+    # ── Pandas Data Wrangling ───────────────────────────────────────────
+    {
+        "instruction": (
+            "I have two CSV files that I need to merge in Python. One has "
+            "customer information with customer_id, name, and email. The "
+            "other has order data with order_id, customer_id, product, "
+            "amount, and date. I want to merge them on customer_id, then "
+            "create a summary DataFrame with each customer's total spend, "
+            "number of orders, average order value, first and last order "
+            "dates, and their most purchased product. Some customers have "
+            "no orders and some orders have missing customer_ids. How do "
+            "I handle these? Please use pandas and make it efficient for "
+            "large datasets. Show me the full code."
+        ),
+        "output": (
+            "Task: Merge two CSVs + aggregate customer order summary (pandas).\n"
+            "Join: customers ← orders on customer_id (left join).\n"
+            "Summary: total_spend, order_count, avg_order_value, first/last date, top_product.\n"
+            "Edge cases: customers with no orders (NaN fill); orphan orders (report/skip).\n"
+            "Output: Efficient pandas script for large datasets."
+        ),
+    },
+    # ── TypeScript Generics ─────────────────────────────────────────────
+    {
+        "instruction": (
+            "I keep writing the same boilerplate code for CRUD operations "
+            "in my TypeScript backend. Create user, get user, update user, "
+            "delete user. Then the same for products, orders, etc. Can you "
+            "help me create a generic base repository class in TypeScript "
+            "that handles common CRUD operations for any entity type? I'm "
+            "using Prisma as my ORM. I want the generic class to be type "
+            "safe so I get autocomplete for entity fields. Also add "
+            "pagination, sorting, and filtering support."
+        ),
+        "output": (
+            "Task: Build generic TypeScript CRUD repository over Prisma.\n"
+            "Features: Type-safe CRUD (create, read, update, delete); "
+            "pagination, sorting, filtering (dynamic where clause).\n"
+            "Generics: Parameterized by Prisma model type for full autocomplete.\n"
+            "Output: Base repository class + example entity usage."
+        ),
+    },
+    # ── Error Handling Patterns ─────────────────────────────────────────
+    {
+        "instruction": (
+            "My Python application has try/except blocks everywhere and "
+            "they all just do 'except Exception: pass' or log the error "
+            "and continue. I know this is bad but I'm not sure what "
+            "proper error handling looks like. Can you show me the right "
+            "patterns? I need custom exceptions for my domain (user not "
+            "found, payment failed, validation error), a centralized "
+            "error handler for my FastAPI app, proper exception chaining, "
+            "and guidance on what to catch vs what to let bubble up. "
+            "Real code examples please, not just theory."
+        ),
+        "output": (
+            "Role: Python architect\n"
+            "Task: Implement proper error handling patterns.\n"
+            "Cover: Custom domain exceptions hierarchy; centralized FastAPI error handler; "
+            "exception chaining (from e); catch-vs-propagate guidance.\n"
+            "Output: Exception classes + FastAPI middleware + examples of correct patterns."
+        ),
+    },
+    # ── Browser Extension ───────────────────────────────────────────────
+    {
+        "instruction": (
+            "I want to build a Chrome extension that highlights all the "
+            "links on any webpage and counts them. It should have a popup "
+            "that shows the total link count and lets you filter by "
+            "internal vs external links. Clicking a link in the popup "
+            "should scroll to it on the page. I've never built a browser "
+            "extension before so I need the full manifest.json, the "
+            "content script, the popup HTML and JS, and instructions on "
+            "how to load and test it. Please use Manifest V3."
+        ),
+        "output": (
+            "Task: Build Chrome extension (Manifest V3) – link counter/highlighter.\n"
+            "Features: Highlight all links; popup with count; filter internal/external; "
+            "click-to-scroll.\n"
+            "Deliverables: manifest.json, content script, popup (HTML + JS).\n"
+            "Include: Loading/testing instructions.\n"
+            "Output: Complete extension project files."
+        ),
+    },
+    # ── Short: one-liner compression ────────────────────────────────────
+    {
+        "instruction": (
+            "Could you please tell me how to center a div both horizontally "
+            "and vertically using CSS? I always forget how to do this and "
+            "end up trying random things until something works."
+        ),
+        "output": (
+            "Task: Center a div (horizontal + vertical) with CSS.\n"
+            "Show: flexbox method + grid method.\n"
+            "Output: Minimal CSS snippets."
+        ),
+    },
+    {
+        "instruction": (
+            "I'm trying to convert a Python dictionary to a JSON string "
+            "but when I use json.dumps it throws an error because some of "
+            "the values are datetime objects. How do I handle this? I've been "
+            "stuck on this for an hour. Would appreciate any help!"
+        ),
+        "output": (
+            "Task: Serialize Python dict with datetime values to JSON.\n"
+            "Solution: Custom json.dumps default handler for datetime.\n"
+            "Output: Code snippet with example."
+        ),
+    },
+    {
+        "instruction": (
+            "Hey quick question – what's the best way to remove duplicate "
+            "elements from a list in Python while preserving the original "
+            "order? I know about set() but that doesn't keep order. Thanks!"
+        ),
+        "output": (
+            "Task: Deduplicate Python list, preserve order.\n"
+            "Output: dict.fromkeys() method + loop-with-set method."
+        ),
+    },
+    # ── Microservices Communication ─────────────────────────────────────
+    {
+        "instruction": (
+            "I'm breaking my monolith into microservices and I'm confused "
+            "about how they should communicate. Some people say REST, "
+            "others say gRPC, and then there's message queues like RabbitMQ "
+            "or Kafka. My services need to share data in near real-time "
+            "and I have some operations that need to be synchronous and "
+            "others that can be async. Also how do I handle distributed "
+            "transactions? The saga pattern keeps coming up but I don't "
+            "really understand it. Can you explain all these options with "
+            "pros and cons and help me decide what to use for each type "
+            "of communication? I'm using Python and Go."
+        ),
+        "output": (
+            "Task: Design inter-service communication for microservices.\n"
+            "Compare: REST vs gRPC vs message queues (RabbitMQ/Kafka).\n"
+            "Sync: gRPC for low-latency; REST for simplicity.\n"
+            "Async: Kafka for event streaming; RabbitMQ for task queues.\n"
+            "Distributed transactions: Saga pattern (choreography vs orchestration).\n"
+            "Stack: Python + Go.\n"
+            "Output: Architecture decision matrix + saga pattern example."
+        ),
+    },
+    # ── Memory Management ───────────────────────────────────────────────
+    {
+        "instruction": (
+            "My Python application is using way too much memory and "
+            "eventually gets killed by the OOM killer in production. It "
+            "processes large CSV files row by row but memory keeps growing. "
+            "I think there might be a memory leak but I'm not sure how to "
+            "find it. Can you teach me how to profile memory in Python? "
+            "I need to know about tools like memory_profiler, tracemalloc, "
+            "and objgraph. Also what are common causes of memory leaks in "
+            "Python and how do I fix them? Please include practical "
+            "examples I can actually use on my code."
+        ),
+        "output": (
+            "Task: Debug Python memory leak + memory profiling guide.\n"
+            "Tools: memory_profiler, tracemalloc, objgraph.\n"
+            "Common causes: circular refs, unbounded caches, unclosed files/connections, "
+            "global list accumulation.\n"
+            "For CSV: use chunked reading (pandas chunksize / csv iterator).\n"
+            "Output: Profiling workflow + code examples for each tool."
+        ),
+    },
+    # ── Event-Driven Architecture ───────────────────────────────────────
+    {
+        "instruction": (
+            "I want to implement an event-driven architecture for my "
+            "e-commerce platform. When an order is placed, multiple things "
+            "need to happen: update inventory, send confirmation email, "
+            "notify the warehouse, update analytics, and charge the "
+            "payment. Right now these are all in one synchronous function "
+            "and if the email service is down the whole order fails. I "
+            "want to decouple all of this using events. Should I use "
+            "Celery, Redis Pub/Sub, or something else? I'm on Python "
+            "with Django. Can you design the event system and write the "
+            "code for the publisher and all the consumers?"
+        ),
+        "output": (
+            "Task: Event-driven order processing for Django e-commerce.\n"
+            "Events: order.placed → inventory, email, warehouse, analytics, payment.\n"
+            "Goal: Decouple so downstream failures don't block ordering.\n"
+            "Stack: Django + Celery + Redis (as broker).\n"
+            "Output: Event publisher, consumer tasks, Celery config, retry policy."
+        ),
+    },
+    # ── PDF Generation ──────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I need to generate PDF invoices from my Python web application. "
+            "Each invoice should have a company logo, customer details, a "
+            "table of line items with quantities and prices, subtotal, tax, "
+            "and total. The table needs to handle page breaks if there are "
+            "many items. I also want to add a footer with payment terms "
+            "and a QR code linking to an online payment page. What library "
+            "should I use – ReportLab, WeasyPrint, or something else? "
+            "Can you write the complete code? It needs to look professional."
+        ),
+        "output": (
+            "Task: Generate PDF invoices in Python.\n"
+            "Content: Logo, customer info, line-item table (with page breaks), "
+            "subtotal/tax/total, footer (payment terms + QR code).\n"
+            "Library: ReportLab (recommended) or WeasyPrint.\n"
+            "Output: Complete invoice generator function + template."
+        ),
+    },
+    # ── Rate Limiting ───────────────────────────────────────────────────
+    {
+        "instruction": (
+            "My API keeps getting hammered by some users making too many "
+            "requests. I want to add rate limiting but I want to do it "
+            "properly. I need different limits for different endpoints – "
+            "like 100 requests per minute for general endpoints but only "
+            "10 per minute for expensive operations like report generation. "
+            "I also want per-user limits, not just global. I'm using "
+            "FastAPI with Redis. Should I use a token bucket or sliding "
+            "window algorithm? Can you implement it as middleware? Also "
+            "I need proper 429 responses with Retry-After headers."
+        ),
+        "output": (
+            "Task: Implement per-user, per-endpoint rate limiting in FastAPI.\n"
+            "Algorithm: Sliding window (Redis sorted sets).\n"
+            "Limits: Configurable per endpoint (e.g., 100/min general, 10/min heavy).\n"
+            "Requirements: Redis backend; 429 response with Retry-After header.\n"
+            "Output: FastAPI middleware + Redis rate limiter + decorator."
+        ),
+    },
+    # ── Elasticsearch ───────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I have a product catalog with about 500,000 items and my SQL "
+            "LIKE queries are way too slow for the search feature. I want "
+            "to switch to Elasticsearch for full-text search. I need to "
+            "index product names, descriptions, categories, and tags. The "
+            "search should support typo tolerance, synonym matching, "
+            "faceted filtering by category and price range, and sorting "
+            "by relevance or price. Can you help me set up the ES index "
+            "with proper mappings, write the indexing pipeline, and build "
+            "the search query? I'm using Python. Also how do I keep ES "
+            "in sync with my PostgreSQL database?"
+        ),
+        "output": (
+            "Task: Set up Elasticsearch for product catalog search.\n"
+            "Index: product (name, description, categories, tags).\n"
+            "Features: Full-text with typo tolerance (fuzziness), synonyms, "
+            "faceted filters (category, price range), relevance + price sorting.\n"
+            "Sync: PG → ES via change-data-capture or periodic reindex.\n"
+            "Stack: Python (elasticsearch-py).\n"
+            "Output: Index mapping, indexing script, search query builder."
+        ),
+    },
+    # ── SSH / Server Hardening ──────────────────────────────────────────
+    {
+        "instruction": (
+            "I just set up a new Ubuntu server on DigitalOcean and I want "
+            "to make it secure before deploying anything. I know I should "
+            "disable root SSH login and use key-based auth but what else? "
+            "I need a complete security checklist and the actual commands "
+            "to run. Things like firewall setup, fail2ban, automatic "
+            "security updates, disabling unnecessary services, and maybe "
+            "setting up a non-root user. Oh and I also need to configure "
+            "SSH properly. Please give me a step by step guide I can "
+            "follow. I'm not a sysadmin so be explicit."
+        ),
+        "output": (
+            "Task: Ubuntu server hardening checklist.\n"
+            "Steps:\n"
+            "1. Create non-root user + sudo.\n"
+            "2. SSH: key-only auth, disable root, change port.\n"
+            "3. UFW firewall (allow only 22, 80, 443).\n"
+            "4. fail2ban config.\n"
+            "5. unattended-upgrades for security patches.\n"
+            "6. Disable unused services.\n"
+            "Output: Step-by-step commands for each item."
+        ),
+    },
+    # ── Python decorators deep-dive ─────────────────────────────────────
+    {
+        "instruction": (
+            "I've been using decorators in Python for a while but I don't "
+            "really understand how they work under the hood. I can use "
+            "@staticmethod and @property but when it comes to writing my "
+            "own decorators I get lost, especially ones that take arguments "
+            "or work on class methods. Can you explain decorators from "
+            "first principles? Start with simple ones, then decorators "
+            "with arguments, class-based decorators, and stacking multiple "
+            "decorators. Real world examples please like timing, caching, "
+            "authentication checks, and retry logic."
+        ),
+        "output": (
+            "Role: Python instructor\n"
+            "Task: Deep-dive on Python decorators.\n"
+            "Progression: Simple → with arguments → class-based → stacking.\n"
+            "Examples: timing, caching (memoize), auth check, retry with backoff.\n"
+            "Include: How functools.wraps works; decorator on class methods.\n"
+            "Output: Tutorial with runnable code examples."
+        ),
+    },
+    # ── Makefile / Build system ─────────────────────────────────────────
+    {
+        "instruction": (
+            "I want to create a Makefile for my Python project that has "
+            "common development commands. I need targets for setting up "
+            "the virtual environment, installing dependencies, running "
+            "tests with pytest, linting with ruff, formatting with black, "
+            "type checking with mypy, building a Docker image, and a clean "
+            "target. Some targets should depend on others, like test should "
+            "require lint to pass first. I've never written a Makefile "
+            "before so please explain the syntax. Also make sure it works "
+            "on both Linux and macOS."
+        ),
+        "output": (
+            "Task: Write a Makefile for Python project development.\n"
+            "Targets: venv, install, test, lint (ruff), format (black), "
+            "typecheck (mypy), docker-build, clean.\n"
+            "Dependencies: test depends on lint.\n"
+            "Requirements: Cross-platform (Linux + macOS); commented syntax.\n"
+            "Output: Complete Makefile with explanations."
+        ),
+    },
+    # ── Web Scraping ────────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I need to scrape product data from an e-commerce website. The "
+            "problem is the page loads products dynamically with JavaScript "
+            "so requests + BeautifulSoup just gives me an empty page. I've "
+            "heard about Selenium and Playwright. Which one should I use? "
+            "I need to scroll down to load more products (infinite scroll), "
+            "then extract the name, price, rating, and image URL for each "
+            "product. I also need to handle anti-bot detection and add "
+            "random delays. Can you write the scraper? I want to save "
+            "the data to a CSV file. Using Python."
+        ),
+        "output": (
+            "Task: Scrape dynamic JS-rendered e-commerce page.\n"
+            "Tool: Playwright (recommended over Selenium for modern sites).\n"
+            "Features: Infinite scroll handling, data extraction (name, price, "
+            "rating, image URL), anti-bot evasion (random delays, user-agent rotation).\n"
+            "Output: CSV. Stack: Python + Playwright.\n"
+            "Output: Complete scraper script → CSV."
+        ),
+    },
+    # ── Database Migration ──────────────────────────────────────────────
+    {
+        "instruction": (
+            "I'm using Alembic with SQLAlchemy for database migrations "
+            "but I keep running into problems. Sometimes the migration "
+            "history gets out of sync, or I make a mistake in a migration "
+            "and need to roll back. I also need to add a new column to "
+            "an existing table that has millions of rows without locking "
+            "the table or causing downtime. And how do I handle data "
+            "migrations where I need to transform existing data? Can you "
+            "give me a comprehensive guide to Alembic best practices "
+            "and write the migrations I need?"
+        ),
+        "output": (
+            "Task: Alembic/SQLAlchemy migration best practices guide.\n"
+            "Cover: Sync issues (stamp/heads), rollback strategies, "
+            "zero-downtime column addition (nullable + backfill + constraint), "
+            "data migrations (run_migrations_online with batch ops).\n"
+            "Output: Best practices doc + example migration scripts."
+        ),
+    },
+    # ── Concurrency / Threading ─────────────────────────────────────────
+    {
+        "instruction": (
+            "I need to process thousands of files in a directory and for "
+            "each file I need to read it, parse some data, make an API "
+            "call with that data, and write the result to an output file. "
+            "Doing this sequentially takes hours. I want to parallelize "
+            "it but I'm confused about whether to use threading, "
+            "multiprocessing, or concurrent.futures in Python. The API "
+            "call is the bottleneck (I/O bound). How many threads should "
+            "I use? How do I handle errors without crashing the whole "
+            "batch? I need a progress bar too. Can you write the code?"
+        ),
+        "output": (
+            "Task: Parallelize file processing pipeline (I/O-bound).\n"
+            "Steps per file: read → parse → API call → write result.\n"
+            "Approach: concurrent.futures.ThreadPoolExecutor (I/O-bound = threads).\n"
+            "Handle: Error isolation (per-file try/except), progress bar (tqdm), "
+            "configurable thread count.\n"
+            "Output: Complete parallel processor script."
+        ),
+    },
+    # ── Docker Multi-Stage ──────────────────────────────────────────────
+    {
+        "instruction": (
+            "My Docker image for my Python FastAPI app is 1.2 GB and it "
+            "takes forever to build and push. I know there are ways to "
+            "make it smaller. I've heard about multi-stage builds and "
+            "using slim or alpine base images. My app needs numpy, "
+            "pandas, scikit-learn which have C extensions so alpine "
+            "might be tricky. Can you rewrite my Dockerfile using "
+            "multi-stage builds to minimize the final image size? Also "
+            "add proper .dockerignore, layer caching for pip install, "
+            "and run as non-root user for security."
+        ),
+        "output": (
+            "Task: Optimize Dockerfile for Python FastAPI app.\n"
+            "Approach: Multi-stage build (builder + runtime).\n"
+            "Base: python:3.11-slim (not alpine, due to C extensions).\n"
+            "Optimizations: Layer caching for pip; .dockerignore; non-root user; "
+            "minimal final stage (no build tools).\n"
+            "Dependencies: numpy, pandas, scikit-learn.\n"
+            "Output: Dockerfile + .dockerignore."
+        ),
+    },
+    # ── Configuration Management ────────────────────────────────────────
+    {
+        "instruction": (
+            "My Python app has configuration scattered everywhere – some "
+            "in environment variables, some in a .env file, some hardcoded "
+            "in the code, and some in a YAML file. It's a mess and I keep "
+            "having different configs cause bugs in production vs "
+            "development. Can you help me set up a proper configuration "
+            "management system using Pydantic Settings? I need validation, "
+            "type coercion, nested configs, secrets from env vars, default "
+            "values, and different configs for dev/staging/prod. Also "
+            "document all the config options automatically."
+        ),
+        "output": (
+            "Task: Centralized Python config management with Pydantic Settings.\n"
+            "Features: Env-var loading, .env file support, type validation, "
+            "nested configs, per-environment overrides (dev/staging/prod), "
+            "secrets handling.\n"
+            "Include: Auto-generated config documentation.\n"
+            "Output: Pydantic Settings classes + usage examples + env templates."
+        ),
+    },
+    # ── Data Visualization ──────────────────────────────────────────────
+    {
+        "instruction": (
+            "I have a dataset of city temperatures over 30 years and I "
+            "want to create a beautiful interactive dashboard. I need a "
+            "time series line chart showing temperature trends, a heatmap "
+            "of temperatures by month and year, a box plot comparing "
+            "seasonal distributions, and a geographic map colored by "
+            "average temperature. I'd prefer using Plotly for interactivity. "
+            "Can you write the Python code? The data is in a CSV with "
+            "columns: city, date, temperature, latitude, longitude. "
+            "Make it a Dash app so I can add dropdown filters for city."
+        ),
+        "output": (
+            "Task: Interactive temperature dashboard (Plotly Dash).\n"
+            "Charts: Time series line, monthly heatmap, seasonal box plot, "
+            "geographic scatter map.\n"
+            "Data: CSV (city, date, temperature, lat, lon).\n"
+            "Features: City dropdown filter; interactive tooltips.\n"
+            "Stack: Python, Plotly, Dash.\n"
+            "Output: Complete Dash app code."
+        ),
+    },
+    # ── Short compressions (variety) ────────────────────────────────────
+    {
+        "instruction": (
+            "Can you explain what the yield keyword does in Python? I keep "
+            "seeing it in code but when I try to use it myself nothing "
+            "seems to work. I think it's related to generators but how "
+            "is a generator different from a regular function? Please help."
+        ),
+        "output": (
+            "Task: Explain Python yield keyword + generators.\n"
+            "Cover: Generator vs function; lazy evaluation; send/throw; use cases.\n"
+            "Output: Explanation + examples."
+        ),
+    },
+    {
+        "instruction": (
+            "How do I set up pre-commit hooks in a Git repository? I want "
+            "to automatically run linting and formatting before every "
+            "commit. I'm using Python with ruff and black. Just need the "
+            "setup steps and the config file. Thanks."
+        ),
+        "output": (
+            "Task: Set up Git pre-commit hooks (ruff + black).\n"
+            "Tool: pre-commit framework.\n"
+            "Output: .pre-commit-config.yaml + install steps."
+        ),
+    },
+    {
+        "instruction": (
+            "What are Python context managers and how do I write my own? "
+            "I understand the with statement for files but that's about "
+            "it. When would I want to create a custom one? Also what's "
+            "the difference between using a class with __enter__/__exit__ "
+            "versus the contextlib decorator approach?"
+        ),
+        "output": (
+            "Task: Explain Python context managers.\n"
+            "Cover: Class-based (__enter__/__exit__) vs @contextmanager.\n"
+            "Use cases: Resource cleanup, DB transactions, temp state changes.\n"
+            "Output: Examples of both approaches."
+        ),
+    },
+    {
+        "instruction": (
+            "I need to parse command-line arguments in my Python script. "
+            "I've used sys.argv and argparse before but heard that click "
+            "and typer are better. What do you recommend for a CLI that "
+            "has subcommands like git (e.g., my-tool init, my-tool run, "
+            "my-tool config)? Just need a working skeleton."
+        ),
+        "output": (
+            "Task: Python CLI with subcommands.\n"
+            "Compare: argparse vs click vs typer.\n"
+            "Recommendation: typer for modern apps.\n"
+            "Output: Working skeleton with init/run/config subcommands."
+        ),
+    },
+]

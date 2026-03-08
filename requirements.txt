@@ -1,0 +1,12 @@
+torch>=2.1.0
+transformers>=4.40.0
+datasets>=2.18.0
+peft>=0.10.0
+trl>=0.8.0
+accelerate>=0.28.0
+bitsandbytes>=0.43.0
+sentencepiece>=0.2.0
+protobuf>=4.25.0
+gradio>=4.20.0
+pyyaml>=6.0
+matplotlib>=3.7.0

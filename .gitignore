@@ -1,0 +1,51 @@
+# Byte-compiled / optimised
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data and outputs (keep structure, ignore contents)
+data/raw/*
+data/processed/*
+outputs/checkpoints/*
+outputs/adapter/*
+outputs/merged/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!outputs/checkpoints/.gitkeep
+!outputs/adapter/.gitkeep
+!outputs/merged/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# HuggingFace cache
+*.safetensors
+*.bin
+*.pt
+*.gguf
+
+# Logs
+*.log
+wandb/
+runs/

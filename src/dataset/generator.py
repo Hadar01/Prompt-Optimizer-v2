@@ -1,0 +1,242 @@
+"""Dataset generation, validation, and preparation pipeline.
+
+Capabilities:
+- Generate a synthetic dataset from built-in seed examples.
+- Load external JSONL / JSON files if provided.
+- Validate, clean, and split into train / val.
+- Format using the model tokenizer's chat template.
+- Save training-ready JSONL to the data directory.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import random
+import re
+from pathlib import Path
+from typing import Optional
+
+from datasets import Dataset, DatasetDict
+
+from src.config import Config, PROJECT_ROOT
+from src.dataset.seeds import SEED_EXAMPLES
+
+logger = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# Synthetic expansion helpers
+# ---------------------------------------------------------------------------
+
+# Filler phrases injected into sloppy prompts during synthesis
+_FILLERS = [
+    "Could you please help me with ",
+    "Hey, I was wondering if you could ",
+    "Hi! I really need help. ",
+    "Thanks so much in advance! ",
+    "I would really appreciate it if you could ",
+    "So basically what I need is ",
+    "I've been struggling with this – ",
+    "Sorry if this is a dumb question, but ",
+    "Would you mind helping me with ",
+    "This is urgent, please help: ",
+    "I've spent hours on this already. ",
+    "I know this might be simple but ",
+    "Can someone please just help me with ",
+    "I'm a beginner so please bear with me. ",
+    "Long story short, ",
+    "Not sure if I'm explaining this right but ",
+    "Thanks in advance for your patience! ",
+    "I really hope you can help. ",
+    "This has been driving me crazy: ",
+    "Any help would be greatly appreciated! ",
+]
+
+# Trailing filler that gets appended
+_TRAIL_FILLERS = [
+    " I hope that makes sense. Let me know if you need more details!",
+    " Please and thank you!",
+    " Thanks so much, really appreciate it!",
+    " I know that was a lot but any guidance would be amazing.",
+    " Sorry for the long message, but I wanted to be thorough.",
+    " Even a partial solution would help honestly.",
+    " Also if there are any best practices I should know about, please share!",
+    " I'd really like to understand this properly, not just get a quick fix.",
+    " Let me know if I should provide more context!",
+    " I'm on a deadline so any quick help would save my life!",
+]
+
+# Mid-sentence insertions
+_MID_FILLERS = [
+    "I'm not really sure about this part but ",
+    "I think this is what I need but correct me if I'm wrong – ",
+    "from what I've read online ",
+    "based on some Stack Overflow answers I found ",
+    "my coworker suggested I try this but ",
+]
+
+
+def _augment_instruction(text: str, rng: random.Random) -> str:
+    """Augment an instruction with varied verbosity to create a synthetic variant."""
+    strategy = rng.random()
+    if strategy < 0.25:
+        # Prepend filler
+        filler = rng.choice(_FILLERS)
+        return filler + text[0].lower() + text[1:]
+    elif strategy < 0.50:
+        # Append trailing filler
+        trail = rng.choice(_TRAIL_FILLERS)
+        return text.rstrip(". !") + "." + trail
+    elif strategy < 0.70:
+        # Both prepend and append
+        filler = rng.choice(_FILLERS)
+        trail = rng.choice(_TRAIL_FILLERS)
+        return filler + text[0].lower() + text[1:].rstrip(". !") + "." + trail
+    elif strategy < 0.85:
+        # Insert mid-sentence filler after first sentence
+        sentences = text.split(". ", 1)
+        if len(sentences) > 1:
+            mid = rng.choice(_MID_FILLERS)
+            return sentences[0] + ". " + mid + sentences[1][0].lower() + sentences[1][1:]
+        return rng.choice(_FILLERS) + text[0].lower() + text[1:]
+    else:
+        # Duplicate a sentence for extra verbosity
+        sentences = text.split(". ")
+        if len(sentences) >= 2:
+            dup_idx = rng.randint(0, len(sentences) - 1)
+            paraphrase = "To rephrase that, " + sentences[dup_idx][0].lower() + sentences[dup_idx][1:]
+            sentences.insert(dup_idx + 1, paraphrase)
+            return ". ".join(sentences)
+        return text + " " + rng.choice(_TRAIL_FILLERS).strip()
+
+
+def generate_synthetic_dataset(
+    n_augmented: int = 935,
+    seed: int = 42,
+) -> list[dict[str, str]]:
+    """Return seed examples plus light augmentations to bootstrap training.
+
+    The augmentations only modify the *instruction* side so the compressed
+    target stays fixed – this teaches the model to compress varied phrasings.
+    """
+    rng = random.Random(seed)
+    examples = list(SEED_EXAMPLES)  # originals
+    for _ in range(n_augmented):
+        base = rng.choice(SEED_EXAMPLES)
+        examples.append(
+            {
+                "instruction": _augment_instruction(base["instruction"], rng),
+                "output": base["output"],
+            }
+        )
+    rng.shuffle(examples)
+    logger.info("Generated %d synthetic examples (%d seeds + %d augmented).",
+                len(examples), len(SEED_EXAMPLES), n_augmented)
+    return examples
+
+
+# ---------------------------------------------------------------------------
+# Validation & cleaning
+# ---------------------------------------------------------------------------
+
+def _clean_text(text: str) -> str:
+    """Basic whitespace normalisation."""
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+
+def validate_and_clean(records: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Drop invalid records and normalise whitespace."""
+    valid: list[dict[str, str]] = []
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            logger.warning("Record %d is not a dict – skipping.", i)
+            continue
+        inst = rec.get("instruction", "").strip()
+        out = rec.get("output", "").strip()
+        if not inst or not out:
+            logger.warning("Record %d has empty instruction or output – skipping.", i)
+            continue
+        valid.append({"instruction": _clean_text(inst), "output": _clean_text(out)})
+    logger.info("Validation: %d / %d records passed.", len(valid), len(records))
+    return valid
+
+
+# ---------------------------------------------------------------------------
+# External dataset loading
+# ---------------------------------------------------------------------------
+
+def load_external(path: Path) -> list[dict[str, str]]:
+    """Load records from a JSONL or JSON file."""
+    records: list[dict[str, str]] = []
+    suffix = path.suffix.lower()
+    with open(path, "r", encoding="utf-8") as fh:
+        if suffix == ".jsonl":
+            for line in fh:
+                line = line.strip()
+                if line:
+                    records.append(json.loads(line))
+        elif suffix == ".json":
+            data = json.load(fh)
+            if isinstance(data, list):
+                records = data
+            else:
+                raise ValueError("JSON file must contain a top-level list.")
+        else:
+            raise ValueError(f"Unsupported file extension: {suffix}")
+    logger.info("Loaded %d external records from %s", len(records), path)
+    return records
+
+
+# ---------------------------------------------------------------------------
+# Public pipeline entrypoint
+# ---------------------------------------------------------------------------
+
+def prepare_dataset(
+    cfg: Config,
+    external_path: Optional[Path] = None,
+    n_augmented: int = 40,
+) -> DatasetDict:
+    """End-to-end dataset preparation.
+
+    1. Generate synthetic examples (and/or load external data).
+    2. Validate & clean.
+    3. Split into train / val.
+    4. Save JSONL files.
+    5. Return a HF DatasetDict.
+    """
+    # Collect raw records
+    records = generate_synthetic_dataset(n_augmented=n_augmented, seed=cfg.dataset.seed)
+    if external_path and external_path.exists():
+        records.extend(load_external(external_path))
+
+    records = validate_and_clean(records)
+    if cfg.dataset.max_samples:
+        records = records[: cfg.dataset.max_samples]
+
+    # Split
+    rng = random.Random(cfg.dataset.seed)
+    rng.shuffle(records)
+    split_idx = max(1, int(len(records) * (1 - cfg.dataset.val_split)))
+    train_records = records[:split_idx]
+    val_records = records[split_idx:]
+    logger.info("Split: %d train / %d val", len(train_records), len(val_records))
+
+    # Save to disk
+    processed = PROJECT_ROOT / cfg.dataset.processed_dir
+    processed.mkdir(parents=True, exist_ok=True)
+    for name, recs in [("train.jsonl", train_records), ("val.jsonl", val_records)]:
+        out_path = processed / name
+        with open(out_path, "w", encoding="utf-8") as fh:
+            for r in recs:
+                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        logger.info("Saved %s (%d records)", out_path, len(recs))
+
+    # Build HF DatasetDict
+    ds = DatasetDict(
+        {
+            "train": Dataset.from_list(train_records),
+            "validation": Dataset.from_list(val_records),
+        }
+    )
+    return ds
