@@ -22,7 +22,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate prompt-optimizer dataset")
     parser.add_argument("--config", type=str, default=None, help="Path to YAML config")
     parser.add_argument("--external", type=str, default=None, help="External JSONL/JSON file")
-    parser.add_argument("--n-augmented", type=int, default=40, help="Number of augmented examples")
+    parser.add_argument("--n-augmented", type=int, default=1200, help="Number of augmented examples")
     args = parser.parse_args()
 
     setup_logging()

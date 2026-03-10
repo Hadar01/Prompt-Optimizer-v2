@@ -21,6 +21,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Train prompt-optimizer adapter")
     parser.add_argument("--config", type=str, default=None, help="Path to YAML config")
     parser.add_argument("--resume", type=str, default=None, help="Resume from checkpoint dir")
+    parser.add_argument("--cw-alpha", type=float, default=0.0,
+                        help="CW-SFT alpha (0 = standard SFT, >0 = compression-weighted)")
+    parser.add_argument("--sem-beta", type=float, default=0.0,
+                        help=("Dual-objective semantic-similarity beta. "
+                              "Requires --cw-alpha > 0. "
+                              "w_i = compression_ratio^alpha x semantic_sim^beta"))
     args = parser.parse_args()
 
     setup_logging()
@@ -46,7 +52,8 @@ def main() -> None:
 
     from src.training.train import train
 
-    train(cfg, ds, resume_from_checkpoint=args.resume)
+    train(cfg, ds, resume_from_checkpoint=args.resume,
+          cw_alpha=args.cw_alpha, sem_beta=args.sem_beta)
 
 
 if __name__ == "__main__":

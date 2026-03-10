@@ -110,8 +110,21 @@ def train(
     cfg: Config,
     dataset: DatasetDict,
     resume_from_checkpoint: Optional[str] = None,
+    cw_alpha: float = 0.0,
+    sem_beta: float = 0.0,
 ) -> None:
-    """Run the full fine-tuning pipeline."""
+    """Run the full fine-tuning pipeline.
+
+    Args:
+        cw_alpha: If > 0, use Compression-Weighted SFT (CW-SFT) where
+            training examples are sampled proportionally to their
+            compression ratio raised to this exponent.
+        sem_beta: If > 0 (requires cw_alpha > 0), additionally weight by
+            semantic similarity^sem_beta, implementing the dual-objective
+            loss: w_i = compression_ratio^alpha × semantic_sim^beta.
+            This is the formal optimization objective that distinguishes
+            CW-SFT from simple SFT (reviewer “secret sauce”).
+    """
 
     model, tokenizer = load_model_and_tokenizer(cfg)
     lora_cfg = build_lora_config(cfg)
@@ -147,18 +160,50 @@ def train(
         packing=False,
     )
 
+    # Pre-compute compression weights before formatting removes columns
+    compression_weights = None
+    if cw_alpha > 0:
+        from src.training.cw_trainer import compute_compression_weights, compute_dual_weights
+        if sem_beta > 0:
+            compression_weights = compute_dual_weights(
+                dataset["train"], alpha=cw_alpha, beta=sem_beta
+            )
+            logger.info(
+                "Dual-objective CW-SFT: α=%.2f β=%.2f, %d weights",
+                cw_alpha, sem_beta, len(compression_weights),
+            )
+        else:
+            compression_weights = compute_compression_weights(
+                dataset["train"], alpha=cw_alpha
+            )
+            logger.info("CW-SFT enabled: α=%.2f, %d weights computed",
+                         cw_alpha, len(compression_weights))
+
     # Format dataset via chat template
     formatting_fn = get_formatting_fn(tokenizer)
     train_ds = dataset["train"].map(formatting_fn)
     val_ds = dataset["validation"].map(formatting_fn) if "validation" in dataset else None
 
-    trainer = SFTTrainer(
-        model=model,
-        args=training_args,
-        train_dataset=train_ds,
-        eval_dataset=val_ds,
-        processing_class=tokenizer,
-    )
+    # Choose trainer class
+    if cw_alpha > 0:
+        from src.training.cw_trainer import CompressionWeightedSFTTrainer
+        trainer = CompressionWeightedSFTTrainer(
+            model=model,
+            args=training_args,
+            train_dataset=train_ds,
+            eval_dataset=val_ds,
+            processing_class=tokenizer,
+            cw_alpha=cw_alpha,
+            compression_weights=compression_weights,
+        )
+    else:
+        trainer = SFTTrainer(
+            model=model,
+            args=training_args,
+            train_dataset=train_ds,
+            eval_dataset=val_ds,
+            processing_class=tokenizer,
+        )
 
     logger.info("Starting training …")
     trainer.train(resume_from_checkpoint=resume_from_checkpoint)

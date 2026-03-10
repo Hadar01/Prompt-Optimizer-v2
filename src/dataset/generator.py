@@ -75,31 +75,45 @@ _MID_FILLERS = [
     "my coworker suggested I try this but ",
 ]
 
+# Heavy padding sentences injected to dramatically inflate input length
+_HEAVY_PADDING = [
+    "I want to explain my full situation so you have all the context you need. ",
+    "I've been working on this project for several weeks now and I've tried many different approaches. ",
+    "Let me give you some background first so you understand why I need this. ",
+    "I apologize for the long message but I want to make sure I'm being as clear as possible about what I need. ",
+    "Before I get into the specifics, let me mention that I've already searched online and couldn't find a good answer. ",
+    "I should also mention that I'm relatively new to this technology so please bear with me if some of my terminology is incorrect. ",
+    "My team lead asked me to handle this and I want to make sure I do it right the first time. ",
+    "I know there are probably multiple ways to do this but I'd like the most maintainable approach. ",
+    "Feel free to ask me any clarifying questions if my explanation isn't clear enough. ",
+    "I really appreciate you taking the time to read through all of this. ",
+]
+
 
 def _augment_instruction(text: str, rng: random.Random) -> str:
     """Augment an instruction with varied verbosity to create a synthetic variant."""
     strategy = rng.random()
-    if strategy < 0.25:
+    if strategy < 0.15:
         # Prepend filler
         filler = rng.choice(_FILLERS)
         return filler + text[0].lower() + text[1:]
-    elif strategy < 0.50:
+    elif strategy < 0.30:
         # Append trailing filler
         trail = rng.choice(_TRAIL_FILLERS)
         return text.rstrip(". !") + "." + trail
-    elif strategy < 0.70:
+    elif strategy < 0.45:
         # Both prepend and append
         filler = rng.choice(_FILLERS)
         trail = rng.choice(_TRAIL_FILLERS)
         return filler + text[0].lower() + text[1:].rstrip(". !") + "." + trail
-    elif strategy < 0.85:
+    elif strategy < 0.55:
         # Insert mid-sentence filler after first sentence
         sentences = text.split(". ", 1)
         if len(sentences) > 1:
             mid = rng.choice(_MID_FILLERS)
             return sentences[0] + ". " + mid + sentences[1][0].lower() + sentences[1][1:]
         return rng.choice(_FILLERS) + text[0].lower() + text[1:]
-    else:
+    elif strategy < 0.65:
         # Duplicate a sentence for extra verbosity
         sentences = text.split(". ")
         if len(sentences) >= 2:
@@ -108,6 +122,26 @@ def _augment_instruction(text: str, rng: random.Random) -> str:
             sentences.insert(dup_idx + 1, paraphrase)
             return ". ".join(sentences)
         return text + " " + rng.choice(_TRAIL_FILLERS).strip()
+    elif strategy < 0.80:
+        # HEAVY: prepend + 2-3 heavy padding sentences + append
+        n_pad = rng.randint(2, 3)
+        pads = rng.sample(_HEAVY_PADDING, min(n_pad, len(_HEAVY_PADDING)))
+        filler = rng.choice(_FILLERS)
+        trail = rng.choice(_TRAIL_FILLERS)
+        return filler + "".join(pads) + text[0].lower() + text[1:].rstrip(". !") + "." + trail
+    else:
+        # EXTREME: wrap with padding + duplicate + mid-insert + trailing
+        n_pad = rng.randint(2, 4)
+        pads = rng.sample(_HEAVY_PADDING, min(n_pad, len(_HEAVY_PADDING)))
+        filler = rng.choice(_FILLERS)
+        trail = rng.choice(_TRAIL_FILLERS)
+        sentences = text.split(". ")
+        if len(sentences) >= 2:
+            dup_idx = rng.randint(0, len(sentences) - 1)
+            paraphrase = "To clarify, " + sentences[dup_idx][0].lower() + sentences[dup_idx][1:]
+            sentences.insert(dup_idx + 1, paraphrase)
+        body = ". ".join(sentences)
+        return filler + "".join(pads) + body.rstrip(". !") + "." + trail
 
 
 def generate_synthetic_dataset(

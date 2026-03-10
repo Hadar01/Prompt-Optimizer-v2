@@ -99,6 +99,105 @@ def check_length_threshold(
 
 
 # ---------------------------------------------------------------------------
+# Semantic similarity
+# ---------------------------------------------------------------------------
+
+_sbert_model = None  # module-level singleton
+
+
+def _get_sbert():
+    """Lazily load Sentence-BERT (cached after first call).
+
+    Returns the SentenceTransformer model, or None if the library is absent.
+    """
+    global _sbert_model
+    if _sbert_model is None:
+        try:
+            from sentence_transformers import SentenceTransformer
+            _sbert_model = SentenceTransformer("all-MiniLM-L6-v2")
+            logger.info("SBERT model loaded (all-MiniLM-L6-v2)")
+        except ImportError:
+            _sbert_model = False  # sentinel: library unavailable
+            logger.warning(
+                "sentence-transformers not installed – semantic similarity will "
+                "use character trigram cosine fallback. "
+                "Install with: pip install sentence-transformers"
+            )
+    return _sbert_model if _sbert_model is not False else None
+
+
+def _ngram_cosine(a: str, b: str, n: int = 3) -> Optional[float]:
+    """Character n-gram cosine similarity – lightweight fallback."""
+    try:
+        import numpy as np
+        from collections import Counter
+
+        def ngrams(text: str) -> Counter:
+            t = text.lower()
+            return Counter(t[i: i + n] for i in range(len(t) - n + 1))
+
+        va, vb = ngrams(a), ngrams(b)
+        vocab = set(va) | set(vb)
+        if not vocab:
+            return None
+        arr_a = np.array([va.get(k, 0) for k in vocab], dtype=float)
+        arr_b = np.array([vb.get(k, 0) for k in vocab], dtype=float)
+        denom = np.linalg.norm(arr_a) * np.linalg.norm(arr_b)
+        return round(float(np.dot(arr_a, arr_b) / denom), 4) if denom else None
+    except Exception:
+        return None
+
+
+def compute_semantic_similarity(original: str, optimized: str) -> Optional[float]:
+    """Cosine similarity between *original* and *optimized* prompts.
+
+    Uses Sentence-BERT (all-MiniLM-L6-v2) when the library is available,
+    otherwise falls back to character trigram cosine similarity.  Returns a
+    value in [0, 1] where 1.0 means identical meaning.
+    """
+    model = _get_sbert()
+    if model is not None:
+        try:
+            import numpy as np
+            embs = model.encode([original, optimized])
+            denom = np.linalg.norm(embs[0]) * np.linalg.norm(embs[1]) + 1e-8
+            return round(float(np.dot(embs[0], embs[1]) / denom), 4)
+        except Exception:
+            pass
+    return _ngram_cosine(original, optimized)
+
+
+def compute_prompt_perplexity(
+    text: str,
+    model,
+    tokenizer: PreTrainedTokenizerBase,
+) -> Optional[float]:
+    """Per-token perplexity of *text* under *model* (lower = more natural/fluent).
+
+    Measures whether the compressed prompt is well-formed and natural to the
+    target LLM — a required metric for publication (Kill Shot #2 fix).
+    The compressed prompt should have equal or lower perplexity than the
+    original: if stripping verbosity produces a more natural instruction,
+    the LLM assigns it higher likelihood.
+
+    Returns exp(mean CE loss) or None on error.
+    """
+    try:
+        import torch
+
+        inputs = tokenizer(text, return_tensors="pt").to(model.device)
+        input_ids = inputs["input_ids"]
+        if input_ids.shape[1] <= 1:
+            return None
+        with torch.inference_mode():
+            outputs = model(input_ids, labels=input_ids)
+            loss = outputs.loss  # mean CE loss across tokens
+        return round(float(torch.exp(loss).item()), 4)
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------------------
 # Batch evaluation
 # ---------------------------------------------------------------------------
 
@@ -118,6 +217,7 @@ def evaluate_batch(
                 "tokens_saved": m.tokens_saved,
                 "compression_ratio": m.compression_ratio,
                 "percent_reduction": m.percent_reduction,
+                "semantic_similarity": compute_semantic_similarity(original, optimized),
                 "has_structure": check_structure_present(optimized),
                 "within_threshold": check_length_threshold(
                     optimized, tokenizer, max_token_threshold
@@ -129,28 +229,41 @@ def evaluate_batch(
 
 def print_eval_table(results: list[dict]) -> None:
     """Print a formatted summary table to stdout."""
+    has_sim = any(r.get("semantic_similarity") is not None for r in results)
     header = (
         f"{'#':>3}  {'Orig':>6}  {'Opt':>6}  {'Saved':>6}  "
         f"{'Ratio':>7}  {'%Red':>6}  {'Struct':>6}  {'InBudget':>8}"
     )
+    if has_sim:
+        header += f"  {'Sim':>6}"
     print(header)
     print("-" * len(header))
     for i, r in enumerate(results, 1):
-        print(
+        line = (
             f"{i:>3}  {r['original_tokens']:>6}  {r['optimized_tokens']:>6}  "
             f"{r['tokens_saved']:>6}  {r['compression_ratio']:>7.4f}  "
             f"{r['percent_reduction']:>5.1f}%  "
             f"{'  yes' if r['has_structure'] else '   no':>6}  "
             f"{'     yes' if r['within_threshold'] else '      no':>8}"
         )
+        if has_sim:
+            sim = r.get("semantic_similarity")
+            line += f"  {sim:>6.4f}" if sim is not None else f"  {'N/A':>6}"
+        print(line)
     # Averages
     n = len(results)
     if n:
         avg_saved = sum(r["tokens_saved"] for r in results) / n
         avg_pct = sum(r["percent_reduction"] for r in results) / n
+        avail_sims = [r["semantic_similarity"] for r in results
+                      if r.get("semantic_similarity") is not None]
         print("-" * len(header))
-        print(f"{'AVG':>3}  {'':>6}  {'':>6}  {avg_saved:>6.1f}  "
-              f"{'':>7}  {avg_pct:>5.1f}%")
+        avg_line = (f"{'AVG':>3}  {'':>6}  {'':>6}  {avg_saved:>6.1f}  "
+                    f"{'':>7}  {avg_pct:>5.1f}%")
+        if has_sim and avail_sims:
+            avg_sim = sum(avail_sims) / len(avail_sims)
+            avg_line += f"  {'':>6}  {'':>8}  {avg_sim:>6.4f}"
+        print(avg_line)
 
 
 # ---------------------------------------------------------------------------

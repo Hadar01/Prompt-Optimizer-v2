@@ -1361,4 +1361,447 @@ SEED_EXAMPLES: list[dict[str, str]] = [
             "Output: Working skeleton with init/run/config subcommands."
         ),
     },
+    # ╔═══════════════════════════════════════════════════════════════════╗
+    # ║  SHORT-PROMPT COMPRESSION (40-70 token inputs, ≥40% reduction)  ║
+    # ║  Teaches the model to compress even brief prompts aggressively. ║
+    # ╚═══════════════════════════════════════════════════════════════════╝
+    {
+        "instruction": (
+            "Can you please help me write a function in Python that takes a list "
+            "of numbers and returns the second largest number? I'd appreciate it "
+            "if you could handle edge cases too. Thank you!"
+        ),
+        "output": (
+            "Task: Python fn → second largest from list.\n"
+            "Handle: duplicates, len<2.\n"
+            "Output: Function."
+        ),
+    },
+    {
+        "instruction": (
+            "Hey, could you explain how CSS flexbox works? I keep getting confused "
+            "about justify-content and align-items. A simple example would help. Thanks!"
+        ),
+        "output": (
+            "Task: Explain CSS flexbox.\n"
+            "Focus: justify-content vs align-items.\n"
+            "Output: Explanation + example."
+        ),
+    },
+    {
+        "instruction": (
+            "I need a bash script that finds all files larger than 100MB in a "
+            "directory and lists them sorted by size. Could you write that for me? "
+            "Thanks so much!"
+        ),
+        "output": (
+            "Task: Bash → find files >100MB, sort by size.\n"
+            "Output: Script."
+        ),
+    },
+    {
+        "instruction": (
+            "Could you help me write a SQL query that joins two tables, orders "
+            "and customers, on customer_id and returns the top 5 customers by "
+            "total spend? I'd really appreciate it!"
+        ),
+        "output": (
+            "Task: SQL JOIN orders+customers → top 5 by total spend.\n"
+            "Output: Query."
+        ),
+    },
+    {
+        "instruction": (
+            "Hi! I'm trying to set up a virtual environment in Python but I keep "
+            "getting errors. Can you walk me through the steps? I'm on Windows. "
+            "Thank you!"
+        ),
+        "output": (
+            "Task: Python venv setup on Windows.\n"
+            "Output: Step-by-step commands."
+        ),
+    },
+    {
+        "instruction": (
+            "Can you please write a simple REST API in Flask with one GET endpoint "
+            "that returns a JSON list of users from a dictionary? I'm new to Flask "
+            "so please keep it simple. Thanks!"
+        ),
+        "output": (
+            "Task: Flask GET /users → JSON from dict.\n"
+            "Output: Minimal working app."
+        ),
+    },
+    {
+        "instruction": (
+            "Hey I need help writing a regex pattern that matches email addresses. "
+            "It should work for common formats. Can you explain the pattern too? Thanks!"
+        ),
+        "output": (
+            "Task: Regex for email validation + explanation.\n"
+            "Output: Pattern + breakdown."
+        ),
+    },
+    {
+        "instruction": (
+            "I want to sort a Python dictionary by its values in descending order. "
+            "I've tried a few things but nothing works. Could you please show me "
+            "the correct way? Thank you so much!"
+        ),
+        "output": (
+            "Task: Sort Python dict by values (descending).\n"
+            "Output: Code snippet."
+        ),
+    },
+    {
+        "instruction": (
+            "Can you help me write a simple Dockerfile for a Node.js Express app? "
+            "I just need it to install dependencies and start the server. "
+            "Thank you!"
+        ),
+        "output": (
+            "Task: Dockerfile for Node.js Express.\n"
+            "Steps: Install deps → start server.\n"
+            "Output: Dockerfile."
+        ),
+    },
+    {
+        "instruction": (
+            "I'm trying to understand the difference between let, const, and var "
+            "in JavaScript. Could you explain when to use each one with examples? "
+            "I keep getting confused. Thanks!"
+        ),
+        "output": (
+            "Task: Explain let vs const vs var.\n"
+            "Include: Scope, hoisting, reassignment rules.\n"
+            "Output: Comparison + examples."
+        ),
+    },
+    # ╔═══════════════════════════════════════════════════════════════════╗
+    # ║  HIGH COMPRESSION RATIO EXAMPLES (target ≥50% reduction)        ║
+    # ║  These teach the model to be ruthlessly concise.                 ║
+    # ╚═══════════════════════════════════════════════════════════════════╝
+    {
+        "instruction": (
+            "Hey there, I've been working on this project for a while now and "
+            "I really need some help. I'm trying to build a web scraper in Python "
+            "that can go to a website, find all the product listings on the page, "
+            "grab the product name, the price, and whether it's in stock or not, "
+            "and then save everything into a CSV file. I've tried using requests "
+            "and BeautifulSoup before but I always run into issues with the HTML "
+            "parsing. The website I'm scraping uses standard HTML with div elements "
+            "for each product card. Could you write a clean Python script that does "
+            "this? I'd like it to be well-organized and handle errors gracefully. "
+            "Oh and if possible, add a small delay between requests so I don't get "
+            "blocked. Thank you so much for your help, I really appreciate it!"
+        ),
+        "output": (
+            "Task: Python scraper → extract product name/price/stock → CSV.\n"
+            "Stack: requests + BeautifulSoup.\n"
+            "Include: Rate limiting, error handling.\n"
+            "Output: Clean script."
+        ),
+    },
+    {
+        "instruction": (
+            "I'm a computer science student and I have an exam coming up next week "
+            "on data structures. I really need to understand hash tables better. "
+            "Like, how do they actually work internally? What happens when there's "
+            "a collision? I know there are different ways to handle collisions like "
+            "chaining and open addressing but I don't really understand the "
+            "differences. Could you explain the whole thing from scratch and then "
+            "implement a hash table in Python with both collision handling "
+            "strategies? I'd like the implementation to support insert, get, delete, "
+            "and resizing when the load factor gets too high. Please include "
+            "comments explaining each part. I want to actually understand it, not "
+            "just copy paste code. Thanks for being patient with me!"
+        ),
+        "output": (
+            "Task: Implement Python hash table with chaining + open addressing.\n"
+            "Methods: insert, get, delete, auto-resize.\n"
+            "Include: Collision handling explanation; commented code.\n"
+            "Output: Two implementations + complexity analysis."
+        ),
+    },
+    {
+        "instruction": (
+            "Hello! I'm working on a personal finance application and I need to "
+            "create a REST API endpoint that handles user transactions. The "
+            "endpoint should accept POST requests with a JSON body containing the "
+            "transaction amount, category (like groceries, rent, entertainment, "
+            "etc.), date, and an optional description. It needs to validate the "
+            "input – make sure the amount is positive, the category is from a "
+            "predefined list, and the date is not in the future. Then it should "
+            "save the transaction to a PostgreSQL database and return the created "
+            "transaction with a unique ID and timestamp. I'm using FastAPI with "
+            "SQLAlchemy. Could you also set up the database model and Pydantic "
+            "schemas? I'd love proper error messages too. Oh and please add "
+            "authentication with JWT so only logged-in users can add transactions. "
+            "Sorry for the long message but I wanted to be thorough. Thanks!"
+        ),
+        "output": (
+            "Task: FastAPI POST /transactions endpoint.\n"
+            "Input: amount (+), category (enum), date (≤today), description (opt).\n"
+            "Stack: FastAPI + SQLAlchemy + PostgreSQL.\n"
+            "Include: DB model, Pydantic schemas, JWT auth, validation errors.\n"
+            "Output: Endpoint + model + schema code."
+        ),
+    },
+    {
+        "instruction": (
+            "So I have this really annoying problem at work. We use AWS and we have "
+            "a bunch of Lambda functions that process files uploaded to S3. The "
+            "problem is that sometimes the Lambda function gets triggered multiple "
+            "times for the same file because S3 can send duplicate events. This "
+            "causes our data pipeline to process the same file twice, which messes "
+            "up our analytics. I've been reading about idempotency and I think we "
+            "need to implement some kind of deduplication mechanism. Maybe we could "
+            "use DynamoDB to track which files have been processed? Or maybe there's "
+            "a better approach? The Lambda function is written in Python. I need a "
+            "robust solution that handles edge cases like the Lambda timing out "
+            "mid-processing. I've been losing sleep over this. Any help would be "
+            "amazing, thanks!"
+        ),
+        "output": (
+            "Task: Add idempotency to AWS Lambda (S3-triggered).\n"
+            "Problem: Duplicate S3 events → double processing.\n"
+            "Solution: DynamoDB dedup table (event ID + TTL) with conditional put.\n"
+            "Handle: Timeout mid-processing (lease pattern).\n"
+            "Output: Python Lambda with idempotency guard."
+        ),
+    },
+    {
+        "instruction": (
+            "Hi everyone! I'm building a portfolio website and I want to have a "
+            "nice animated landing page. When the user first loads the page, I want "
+            "my name to fade in from the top, then a subtitle to slide in from the "
+            "left, then three skill badges to pop up one by one with a slight "
+            "delay between each, and finally a 'View My Work' button to fade in at "
+            "the bottom. I want all of this to look smooth and professional. I've "
+            "tried using CSS animations before but I can never get the timing and "
+            "sequencing right. Should I use CSS animations, GSAP, or Framer Motion? "
+            "I'm open to any approach but I'd prefer something lightweight. My "
+            "site is built with plain HTML and CSS, no React. Can you write the "
+            "complete HTML and CSS with the animations? Make it responsive too. "
+            "Thank you!"
+        ),
+        "output": (
+            "Task: Animated landing page (pure HTML/CSS).\n"
+            "Sequence: Name fade-in → subtitle slide-left → 3 badges pop (staggered) → CTA fade-in.\n"
+            "Approach: CSS @keyframes + animation-delay.\n"
+            "Requirements: Responsive, lightweight.\n"
+            "Output: HTML + CSS."
+        ),
+    },
+    {
+        "instruction": (
+            "I'm trying to understand how to use Python's asyncio library properly. "
+            "I've read the docs but they're so confusing. Like what's the difference "
+            "between a coroutine and a task? When do I use asyncio.gather versus "
+            "asyncio.wait? What about asyncio.create_task versus just awaiting a "
+            "coroutine directly? And how does the event loop actually work under "
+            "the hood? I keep getting errors like 'coroutine was never awaited' "
+            "and 'this event loop is already running'. It would be really helpful "
+            "if you could create a comprehensive tutorial with progressive examples, "
+            "starting from the absolute basics and building up to real-world "
+            "patterns like running multiple API calls concurrently. Please include "
+            "common pitfalls and how to avoid them."
+        ),
+        "output": (
+            "Task: Python asyncio tutorial (basics → advanced).\n"
+            "Cover: coroutine vs task; gather vs wait; create_task vs await; event loop internals.\n"
+            "Common errors: 'never awaited', 'loop already running'.\n"
+            "Progression: Basic → concurrent API calls.\n"
+            "Output: Progressive examples + pitfall guide."
+        ),
+    },
+    {
+        "instruction": (
+            "Hey! So I need to set up a complete development environment for a new "
+            "project at my company. We're going to be building a SaaS application "
+            "with a React frontend, a Python FastAPI backend, PostgreSQL for the "
+            "main database, Redis for caching and session storage, and Celery for "
+            "background job processing. I need a Docker Compose setup that runs "
+            "all of these services together with hot reloading for both the "
+            "frontend and backend during development. I also need environment "
+            "variables properly configured, health checks for all services, "
+            "persistent volumes for the databases, and a shared network. Oh and "
+            "we'll need a Nginx reverse proxy in front to route /api requests to "
+            "the backend and everything else to the frontend. Could you write the "
+            "complete docker-compose.yml and all the necessary Dockerfiles? We "
+            "have about 8 developers on the team so it needs to be well "
+            "documented. Thank you!!"
+        ),
+        "output": (
+            "Task: Docker Compose dev environment for SaaS.\n"
+            "Services: React (hot-reload) + FastAPI (hot-reload) + PostgreSQL + Redis + Celery + Nginx (reverse proxy).\n"
+            "Requirements: Env vars, health checks, persistent volumes, shared network, /api routing.\n"
+            "Output: docker-compose.yml + Dockerfiles + comments."
+        ),
+    },
+    {
+        "instruction": (
+            "I've been tasked with implementing a full-text search feature for our "
+            "internal knowledge base application. We have about 50,000 documents "
+            "stored in PostgreSQL. The search needs to handle typos, synonyms, "
+            "phrase matching, and should rank results by relevance. We also need "
+            "filters for document type, author, date range, and tags. I've been "
+            "going back and forth between using PostgreSQL's built-in full-text "
+            "search capabilities (tsvector, tsquery) versus setting up a separate "
+            "Elasticsearch instance. On one hand, keeping everything in Postgres "
+            "is simpler, but on the other hand, Elasticsearch has more powerful "
+            "search features. What would you recommend for our use case? And "
+            "could you implement whatever you recommend? We're using Python with "
+            "Django. The search results should include highlighted snippets showing "
+            "where the match occurred. Please make it production-ready."
+        ),
+        "output": (
+            "Task: Full-text search for 50K-doc knowledge base.\n"
+            "Recommendation: PostgreSQL tsvector/tsquery (simpler, sufficient at this scale).\n"
+            "Features: Typo tolerance (trigram), synonyms (thesaurus), phrase match, relevance ranking.\n"
+            "Filters: doc_type, author, date_range, tags.\n"
+            "Stack: Django + PostgreSQL.\n"
+            "Output: Search implementation with highlighted snippets."
+        ),
+    },
+    {
+        "instruction": (
+            "OK so this is a bit embarrassing but I need help with Git. I know "
+            "the basics like commit, push, pull, and branching. But my team just "
+            "started using a proper Git workflow and now I need to understand "
+            "rebasing, cherry-picking, interactive rebase, squashing commits, "
+            "resolving merge conflicts properly, using git stash, and bisect for "
+            "finding bugs. I also keep hearing about 'conventional commits' and "
+            "I'm not sure what that means. Could you create a comprehensive "
+            "practical guide that covers all of these with real examples? I learn "
+            "best from seeing actual command sequences. Not just 'git rebase' "
+            "but show me a realistic scenario where I'd use it and walk through "
+            "every step. Please don't judge me for not knowing this stuff already, "
+            "I'm trying to learn! Thanks!"
+        ),
+        "output": (
+            "Task: Advanced Git practical guide.\n"
+            "Topics: rebase, cherry-pick, interactive rebase, squash, conflict resolution, stash, bisect, conventional commits.\n"
+            "Format: Realistic scenario per topic + command sequence.\n"
+            "Output: Step-by-step guide with examples."
+        ),
+    },
+    {
+        "instruction": (
+            "I need to build a notification system for our application. Users "
+            "should be able to receive notifications through multiple channels: "
+            "in-app notifications (stored in database), email notifications, "
+            "and push notifications to their mobile devices. Each notification "
+            "type should be configurable per user – they should be able to turn "
+            "off email notifications but keep in-app ones, for example. We also "
+            "need notification batching so users don't get spammed – like if "
+            "there are 10 new comments on their post, send one summary email "
+            "instead of 10 separate ones. The backend is Django with Celery. "
+            "I need the data model, the notification service class, the Celery "
+            "tasks for async delivery, and the API endpoints for marking "
+            "notifications as read. This is a big feature but I need it "
+            "implemented properly from the start. Thank you."
+        ),
+        "output": (
+            "Task: Multi-channel notification system (Django + Celery).\n"
+            "Channels: In-app (DB), email, mobile push.\n"
+            "Features: Per-user channel preferences, notification batching/digest, mark-as-read API.\n"
+            "Deliverables: Data model, service class, Celery tasks, API endpoints.\n"
+            "Output: Complete implementation."
+        ),
+    },
+    {
+        "instruction": (
+            "So I work at a small startup and we just got our first few paying "
+            "customers. Our application handles payments through Stripe. Now my "
+            "boss wants me to implement a subscription management system. We have "
+            "three pricing tiers: Basic ($9/month), Pro ($29/month), and Enterprise "
+            "($99/month). Each tier has different feature limits. I need to handle "
+            "subscription creation, upgrades, downgrades, cancellations, failed "
+            "payments, and webhook handling for Stripe events. I also need to "
+            "enforce feature limits based on the subscription tier – for example, "
+            "Basic users can only create 5 projects while Pro users get 25. The "
+            "backend is FastAPI with SQLAlchemy. I've integrated Stripe before "
+            "for one-time payments but subscriptions are new to me. Could you "
+            "build this end to end? I need the database models, the Stripe "
+            "integration code, the webhook handler, and the API endpoints. "
+            "Please make it production-ready because we have real customers now. "
+            "I really appreciate your help!"
+        ),
+        "output": (
+            "Task: Stripe subscription system (FastAPI + SQLAlchemy).\n"
+            "Tiers: Basic ($9), Pro ($29), Enterprise ($99) with feature limits.\n"
+            "Features: Create/upgrade/downgrade/cancel subscriptions; failed payment handling; Stripe webhook processing; feature-limit enforcement.\n"
+            "Output: DB models + Stripe integration + webhook handler + API endpoints."
+        ),
+    },
+    {
+        "instruction": (
+            "Hey, I need help writing a comprehensive README.md for my open source "
+            "Python library. The library is called 'dataclean' and it provides "
+            "utilities for cleaning and preprocessing tabular data. It has functions "
+            "for handling missing values, detecting and removing outliers, "
+            "normalizing column names, type inference, deduplication, and a "
+            "pipeline class that chains multiple cleaning steps together. I want "
+            "the README to have a project description, feature list, installation "
+            "instructions (pip and from source), a quick start guide with code "
+            "examples, detailed API documentation for the main classes and "
+            "functions, a section showing the pipeline usage, contributing "
+            "guidelines, license information, and badges for PyPI version, build "
+            "status, and code coverage. I want it to look professional like the "
+            "READMEs you see on popular repos. Thanks!"
+        ),
+        "output": (
+            "Task: Write README.md for 'dataclean' Python library.\n"
+            "Sections: Description, features, install (pip + source), quickstart, API docs, pipeline usage, contributing, license.\n"
+            "Badges: PyPI, build status, coverage.\n"
+            "Output: Complete professional README."
+        ),
+    },
+    {
+        "instruction": (
+            "I'm preparing for a technical interview at a FAANG company and I "
+            "really need to practice medium-hard LeetCode problems. Can you give "
+            "me a problem about graphs, specifically finding the shortest path in "
+            "a weighted graph with some twist or constraint that makes it more "
+            "interesting than basic Dijkstra? Then walk me through how to think "
+            "about it – like the brute force approach first, then optimize it. "
+            "I want to see the thought process, not just the final solution. "
+            "Write the code in Python with proper comments and analyze the time "
+            "and space complexity. Also give me two follow-up variations that "
+            "could be asked by the interviewer. This would really help me with "
+            "my preparation. I have the interview in two weeks and I'm quite "
+            "nervous about it. Thanks for your help!"
+        ),
+        "output": (
+            "Task: Graph interview problem (weighted shortest path with constraint).\n"
+            "Format: Problem → brute force → optimized solution → Python code (commented) → complexity analysis → 2 follow-ups.\n"
+            "Output: Complete interview prep walkthrough."
+        ),
+    },
+    {
+        "instruction": (
+            "We need to implement role-based access control (RBAC) for our "
+            "application. We have four roles: admin, manager, editor, and viewer. "
+            "Admins can do everything. Managers can create and manage users in "
+            "their team, edit and publish content, and view reports. Editors can "
+            "create and edit content but not publish it. Viewers can only read "
+            "content. We also need resource-level permissions – for example, an "
+            "editor should only be able to edit content they created, unless a "
+            "manager grants them access to other content. The backend is FastAPI "
+            "with SQLAlchemy. I need the database schema for roles, permissions, "
+            "and user-role assignments, middleware or decorators for checking "
+            "permissions on endpoints, and an admin API for managing roles. "
+            "Please follow the principle of least privilege and make it extensible "
+            "so we can add new roles and permissions easily. This is security-"
+            "critical so it needs to be done right."
+        ),
+        "output": (
+            "Task: RBAC system for FastAPI + SQLAlchemy.\n"
+            "Roles: admin, manager, editor, viewer.\n"
+            "Features: Role hierarchy; resource-level permissions (creator-based); role/permission management API.\n"
+            "Principle: Least privilege, extensible design.\n"
+            "Output: DB schema + permission decorators + admin API."
+        ),
+    },
 ]

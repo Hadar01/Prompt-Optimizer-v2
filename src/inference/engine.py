@@ -107,6 +107,29 @@ class PromptOptimizer:
     # ------------------------------------------------------------------
     # Generation
     # ------------------------------------------------------------------
+    def _generate_once(
+        self,
+        inputs: dict,
+        *,
+        max_new_tokens: int,
+        temperature: float,
+        top_p: float,
+        repetition_penalty: float,
+        do_sample: bool,
+    ) -> str:
+        """Run a single forward generation pass and return decoded text."""
+        outputs = self.model.generate(
+            **inputs,
+            max_new_tokens=max_new_tokens,
+            temperature=temperature,
+            top_p=top_p,
+            repetition_penalty=repetition_penalty,
+            do_sample=do_sample,
+            pad_token_id=self.tokenizer.pad_token_id,
+        )
+        generated_ids = outputs[0][inputs["input_ids"].shape[-1]:]
+        return self.tokenizer.decode(generated_ids, skip_special_tokens=True).strip()
+
     @torch.inference_mode()
     def optimize(
         self,
@@ -117,8 +140,13 @@ class PromptOptimizer:
         top_p: Optional[float] = None,
         repetition_penalty: Optional[float] = None,
         do_sample: Optional[bool] = None,
+        best_of: int = 5,
     ) -> str:
         """Generate an optimised prompt from a raw user prompt.
+
+        Uses best-of-N sampling: generates *best_of* candidates and returns
+        the shortest one that achieves at least 10% compression.  Falls back
+        to the shortest candidate that is shorter than input, then greedy.
 
         Generation parameters fall back to ``self.cfg.generation`` defaults
         when not explicitly provided.
@@ -132,21 +160,54 @@ class PromptOptimizer:
 
         input_text = self._build_input(raw_prompt)
         inputs = self.tokenizer(input_text, return_tensors="pt").to(self.model.device)
+        input_len = len(self.tokenizer.encode(raw_prompt, add_special_tokens=False))
 
-        outputs = self.model.generate(
-            **inputs,
+        gen_kwargs = dict(
             max_new_tokens=max_new_tokens,
             temperature=temperature,
             top_p=top_p,
             repetition_penalty=repetition_penalty,
             do_sample=do_sample,
-            pad_token_id=self.tokenizer.pad_token_id,
         )
 
-        # Decode only the newly generated tokens
-        generated_ids = outputs[0][inputs["input_ids"].shape[-1]:]
-        result = self.tokenizer.decode(generated_ids, skip_special_tokens=True).strip()
-        return result
+        candidates: list[str] = []
+        for _ in range(best_of):
+            result = self._generate_once(inputs, **gen_kwargs)
+            candidates.append(result)
+
+        # Prefer candidates achieving ≥10% compression
+        min_target = int(input_len * 0.9)
+        strong = [
+            c for c in candidates
+            if len(self.tokenizer.encode(c, add_special_tokens=False)) <= min_target
+        ]
+        if strong:
+            return min(strong, key=lambda c: len(self.tokenizer.encode(c, add_special_tokens=False)))
+
+        # Fall back to any candidate shorter than input
+        shorter = [
+            c for c in candidates
+            if len(self.tokenizer.encode(c, add_special_tokens=False)) < input_len
+        ]
+        if shorter:
+            return min(shorter, key=lambda c: len(self.tokenizer.encode(c, add_special_tokens=False)))
+
+        # Greedy fallback – disable sampling for a tighter output
+        logger.debug("All %d candidates expanded; trying greedy fallback.", best_of)
+        greedy = self._generate_once(
+            inputs,
+            max_new_tokens=max_new_tokens,
+            temperature=0.0,
+            top_p=1.0,
+            repetition_penalty=repetition_penalty,
+            do_sample=False,
+        )
+        greedy_len = len(self.tokenizer.encode(greedy, add_special_tokens=False))
+        if greedy_len < input_len:
+            return greedy
+
+        # Last resort – return the shortest candidate regardless
+        return min(candidates + [greedy], key=lambda c: len(self.tokenizer.encode(c, add_special_tokens=False)))
 
 
 # ---------------------------------------------------------------------------
