@@ -1804,4 +1804,616 @@ SEED_EXAMPLES: list[dict[str, str]] = [
             "Output: DB schema + permission decorators + admin API."
         ),
     },
+    # ── Math Word Problems ──────────────────────────────────────────────
+    {
+        "instruction": (
+            "Hey I really need help with this math problem. So there's a train "
+            "that leaves Station A heading east at 60 miles per hour. At the same "
+            "time, another train leaves Station B heading west at 80 miles per "
+            "hour. The two stations are 280 miles apart. I need to figure out "
+            "when the two trains will meet and how far from Station A the meeting "
+            "point will be. Could you please show me all the steps and explain "
+            "the reasoning? I keep getting confused with these distance rate time "
+            "problems. Thanks so much!"
+        ),
+        "output": (
+            "Task: Solve relative-motion problem.\n"
+            "Given: Train A → east @ 60 mph from Station A; Train B → west @ 80 mph from Station B; distance = 280 mi; depart simultaneously.\n"
+            "Find: (1) Time until meeting. (2) Distance from Station A.\n"
+            "Show all steps with reasoning."
+        ),
+    },
+    {
+        "instruction": (
+            "I have a really tricky algebra problem I've been stuck on for hours. "
+            "A store is having a sale where everything is 25% off. After the "
+            "discount, there is an additional 8% sales tax applied. If I paid "
+            "$81.00 total for a jacket, what was the original price before any "
+            "discount or tax? Please walk me through the solution step by step "
+            "because I want to understand the process, not just get the answer. "
+            "If you could also explain how to set up the equation that would be "
+            "incredibly helpful. Thank you!"
+        ),
+        "output": (
+            "Task: Find original price from discounted+taxed total.\n"
+            "Given: 25% discount applied first; then 8% sales tax; final price = $81.00.\n"
+            "Find: Original price before discount/tax.\n"
+            "Setup equation and solve step-by-step."
+        ),
+    },
+    {
+        "instruction": (
+            "Can you help me with this problem about compound interest? I want "
+            "to invest $5,000 in a savings account that offers 4.5% annual "
+            "interest compounded quarterly. How much money will I have after 10 "
+            "years? Also, how much of that is interest earned versus the original "
+            "principal? And what if the same rate was compounded monthly instead "
+            "of quarterly – how much more would I earn? I'd appreciate it if you "
+            "could show the formula and all the calculations clearly."
+        ),
+        "output": (
+            "Task: Compound interest comparison.\n"
+            "Given: P = $5,000; r = 4.5% annual; t = 10 years.\n"
+            "Calculate:\n"
+            "1. A(quarterly): n=4, show formula A = P(1 + r/n)^(nt).\n"
+            "2. Interest earned = A − P.\n"
+            "3. A(monthly): n=12, compare difference.\n"
+            "Show all substitutions and arithmetic."
+        ),
+    },
+    {
+        "instruction": (
+            "I'm having trouble with this geometry problem and I'd really "
+            "appreciate some help. There's a rectangular garden that is 3 times "
+            "as long as it is wide. A path that is 2 meters wide surrounds the "
+            "garden on all sides. The total area including the path is 540 square "
+            "meters. I need to find the dimensions of the garden itself (without "
+            "the path). Can you set up the equation and solve it? Please explain "
+            "each step clearly. Also tell me what the area of just the path is."
+        ),
+        "output": (
+            "Task: Find garden dimensions from total area with surrounding path.\n"
+            "Given: Garden length = 3 × width; path width = 2 m on all sides; total area (garden + path) = 540 m².\n"
+            "Find: (1) Garden width w and length 3w. (2) Area of path only.\n"
+            "Set up quadratic equation and solve step-by-step."
+        ),
+    },
+    {
+        "instruction": (
+            "Hello, I'm studying for my statistics exam and I need help with "
+            "probability. In a class of 30 students, 18 play basketball, 15 play "
+            "soccer, and 10 play both basketball and soccer. If I pick a student "
+            "at random, what is the probability that they play basketball or "
+            "soccer? What is the probability they play neither sport? And what's "
+            "the probability that they play exactly one sport? Please use proper "
+            "notation and explain the inclusion-exclusion principle along the way. "
+            "Thank you very much!"
+        ),
+        "output": (
+            "Task: Probability with inclusion-exclusion.\n"
+            "Given: n=30; |B|=18; |S|=15; |B∩S|=10.\n"
+            "Find:\n"
+            "1. P(B∪S) using inclusion-exclusion.\n"
+            "2. P(neither) = 1 − P(B∪S).\n"
+            "3. P(exactly one) = P(B∪S) − P(B∩S).\n"
+            "Use proper set notation throughout."
+        ),
+    },
+    {
+        "instruction": (
+            "I really need help with this calculus homework. I need to find the "
+            "area between the curves y = x^2 and y = 4x - 3. First can you find "
+            "the intersection points, then set up the definite integral, and "
+            "finally compute the area? I'm also confused about which function is "
+            "on top in the integration region. Please show every step of the "
+            "integration and don't skip any algebra. If you could also sketch "
+            "a rough description of what the region looks like that would help me "
+            "visualize it."
+        ),
+        "output": (
+            "Task: Area between curves.\n"
+            "Curves: y = x² and y = 4x − 3.\n"
+            "Steps:\n"
+            "1. Find intersections: set x² = 4x − 3, solve quadratic.\n"
+            "2. Determine which curve is upper in [x₁, x₂].\n"
+            "3. Set up ∫(upper − lower) dx.\n"
+            "4. Evaluate integral; show all algebra.\n"
+            "5. Describe the bounded region."
+        ),
+    },
+    {
+        "instruction": (
+            "Hey so I have this combinatorics problem I can't figure out. A "
+            "committee of 5 people is to be formed from a group of 6 men and "
+            "4 women. How many different committees can be formed if the committee "
+            "must have at least 2 women? Please solve this by considering the "
+            "different cases (exactly 2 women, exactly 3 women, exactly 4 women) "
+            "and add them up. I want to see the combination calculations for each "
+            "case separately. Also, is there a complementary counting approach?"
+        ),
+        "output": (
+            "Task: Committee selection with gender constraint.\n"
+            "Given: 6 men, 4 women; select committee of 5; require ≥ 2 women.\n"
+            "Method 1 – Cases:\n"
+            "• Exactly 2W: C(4,2)·C(6,3)\n"
+            "• Exactly 3W: C(4,3)·C(6,2)\n"
+            "• Exactly 4W: C(4,4)·C(6,1)\n"
+            "Sum cases.\n"
+            "Method 2 – Complement: C(10,5) − [C(4,0)·C(6,5) + C(4,1)·C(6,4)].\n"
+            "Show all arithmetic."
+        ),
+    },
+    {
+        "instruction": (
+            "I need help solving this system of equations for my linear algebra "
+            "class. The system is: 2x + 3y - z = 1, x - y + 2z = 5, and "
+            "3x + y + z = 8. Please solve this using both Gaussian elimination "
+            "(showing the augmented matrix and all row operations) and Cramer's "
+            "rule (computing all the determinants). I need both methods for my "
+            "assignment. Thank you for your time and patience!"
+        ),
+        "output": (
+            "Task: Solve 3×3 linear system by two methods.\n"
+            "System: 2x + 3y − z = 1; x − y + 2z = 5; 3x + y + z = 8.\n"
+            "Method 1: Gaussian elimination – augmented matrix, row ops → RREF.\n"
+            "Method 2: Cramer's rule – compute D, Dx, Dy, Dz determinants.\n"
+            "Show all steps for both."
+        ),
+    },
+    {
+        "instruction": (
+            "Could you please help me with this number theory problem? I need to "
+            "find the greatest common divisor of 252 and 198 using the Euclidean "
+            "algorithm, then express the GCD as a linear combination of 252 and "
+            "198 using the Extended Euclidean Algorithm. I also need to determine "
+            "whether 252 and 198 are coprime and find the least common multiple. "
+            "Please write out every division step clearly so I can follow along. "
+            "I'm really struggling with the back-substitution part. Thanks!"
+        ),
+        "output": (
+            "Task: GCD and LCM via Euclidean algorithm.\n"
+            "Numbers: 252 and 198.\n"
+            "Steps:\n"
+            "1. Euclidean algorithm: show each division step → GCD.\n"
+            "2. Extended Euclidean: back-substitute → GCD = 252a + 198b.\n"
+            "3. Coprimality check.\n"
+            "4. LCM = (252 × 198) / GCD.\n"
+            "Show every step explicitly."
+        ),
+    },
+    {
+        "instruction": (
+            "I'm preparing for a math competition and I need help with this "
+            "optimization problem. A farmer has 600 meters of fencing and wants "
+            "to enclose a rectangular field that borders a straight river. He "
+            "doesn't need fencing along the river. What dimensions should the "
+            "field have to maximize the enclosed area? Also, what is the maximum "
+            "area? Can you solve this using calculus (taking derivatives) and also "
+            "verify it using the AM-GM inequality? I want to see both approaches."
+        ),
+        "output": (
+            "Task: Maximize rectangular area with one side along river.\n"
+            "Given: 600 m fencing; 3 sides fenced (river = 4th side).\n"
+            "Constraint: 2w + l = 600.\n"
+            "Maximize: A = w × l.\n"
+            "Method 1: Calculus – substitute, differentiate, find critical point.\n"
+            "Method 2: AM-GM inequality verification.\n"
+            "Find optimal w, l, and max area."
+        ),
+    },
+    {
+        "instruction": (
+            "Hi! I'm working on a probability problem and I'm really confused. "
+            "A bag contains 5 red balls, 3 blue balls, and 2 green balls. I draw "
+            "3 balls without replacement. What is the probability of getting "
+            "exactly 2 red balls and 1 blue ball? What is the probability of "
+            "getting at least one green ball? What is the expected number of red "
+            "balls drawn? Please show all the work using combinations and explain "
+            "the hypergeometric distribution if that's relevant. I need to "
+            "understand the concepts, not just the formulas."
+        ),
+        "output": (
+            "Task: Probability calculations for drawing without replacement.\n"
+            "Given: 5 red, 3 blue, 2 green balls; draw 3 without replacement.\n"
+            "Find:\n"
+            "1. P(exactly 2R, 1B) = C(5,2)·C(3,1)/C(10,3).\n"
+            "2. P(≥1G) = 1 − P(0G) = 1 − C(8,3)/C(10,3).\n"
+            "3. E[red drawn] using hypergeometric mean = n·K/N.\n"
+            "Explain hypergeometric distribution connection."
+        ),
+    },
+    {
+        "instruction": (
+            "Can you help me understand and solve this sequences and series "
+            "problem? Find the sum of the first 20 terms of the arithmetic "
+            "sequence where the first term is 7 and the common difference is 3. "
+            "Then find the sum of the first 10 terms of the geometric series "
+            "where the first term is 2 and the common ratio is 3. Also, does the "
+            "geometric series 1 + 1/2 + 1/4 + 1/8 + ... converge? If so, what "
+            "is its sum? Please show the formulas and all substitutions."
+        ),
+        "output": (
+            "Task: Arithmetic & geometric series calculations.\n"
+            "1. Arithmetic: a₁=7, d=3, n=20 → S₂₀ = n/2·(2a₁ + (n-1)d). Compute.\n"
+            "2. Geometric: a₁=2, r=3, n=10 → S₁₀ = a₁(rⁿ−1)/(r−1). Compute.\n"
+            "3. Infinite geometric: a=1, r=1/2 → |r|<1, converges → S∞ = a/(1−r). Compute.\n"
+            "Show all substitutions and final answers."
+        ),
+    },
+    # ── Logical Reasoning ───────────────────────────────────────────────
+    {
+        "instruction": (
+            "I have a logic puzzle I'd like you to solve. There are five houses "
+            "in a row, each painted a different color. In each house lives a "
+            "person of a different nationality who drinks a different beverage, "
+            "smokes a different brand, and keeps a different pet. Here are the "
+            "clues: 1) The Brit lives in the red house. 2) The Swede keeps dogs. "
+            "3) The Dane drinks tea. 4) The green house is just to the left of the "
+            "white house. 5) The green house owner drinks coffee. 6) The person "
+            "who smokes Pall Mall keeps birds. 7) The owner of the yellow house "
+            "smokes Dunhill. 8) The person in the center house drinks milk. "
+            "9) The Norwegian lives in the first house. 10) The person who smokes "
+            "Blend lives next to the person who keeps cats. Please solve this "
+            "systematically and state who owns the fish."
+        ),
+        "output": (
+            "Task: Solve Einstein's riddle / Zebra puzzle.\n"
+            "Setup: 5 houses in row; attributes: color, nationality, beverage, cigarette, pet.\n"
+            "Clues:\n"
+            "1) Brit→red 2) Swede→dogs 3) Dane→tea 4) green left-of white 5) green→coffee\n"
+            "6) Pall Mall→birds 7) yellow→Dunhill 8) center→milk 9) Norwegian→house 1\n"
+            "10) Blend neighbor→cats.\n"
+            "Solve systematically; identify fish owner."
+        ),
+    },
+    {
+        "instruction": (
+            "I need some help with a logic problem from my discrete mathematics "
+            "course. We have the following premises: (1) If it rains, then the "
+            "ground is wet. (2) If the ground is wet, then the game is cancelled. "
+            "(3) The game was not cancelled. Using these premises, I need to "
+            "prove that it did not rain, using formal logical rules like modus "
+            "ponens, modus tollens, hypothetical syllogism, etc. Please write "
+            "out the formal proof with each step justified by the rule used. "
+            "Also, is the argument valid? Can you show the truth table too?"
+        ),
+        "output": (
+            "Task: Formal proof in propositional logic.\n"
+            "Let R = rains, W = ground wet, C = game cancelled.\n"
+            "Premises: (1) R → W; (2) W → C; (3) ¬C.\n"
+            "Prove: ¬R.\n"
+            "Write step-by-step proof citing rules (modus tollens, hypothetical syllogism).\n"
+            "Also: show truth table → confirm validity."
+        ),
+    },
+    # ── General Knowledge / QA ──────────────────────────────────────────
+    {
+        "instruction": (
+            "Hey, I've been reading about renewable energy and I'm really "
+            "curious about the differences between solar and wind energy. Could "
+            "you explain how each one works in simple terms? What are the main "
+            "advantages and disadvantages of each? I'd also like to know about "
+            "the cost comparisons, efficiency rates, and environmental impact. "
+            "Which one is better for residential use versus large-scale power "
+            "plants? If you could give some real-world statistics or examples "
+            "that would be really helpful. Thank you!"
+        ),
+        "output": (
+            "Task: Compare solar vs wind energy.\n"
+            "Cover:\n"
+            "1. How each works (simplified).\n"
+            "2. Pros/cons of each.\n"
+            "3. Cost, efficiency, environmental impact comparison.\n"
+            "4. Best use: residential vs utility-scale.\n"
+            "Include real statistics/examples."
+        ),
+    },
+    {
+        "instruction": (
+            "I'm writing an essay about the causes of World War I and I need help "
+            "organizing my thoughts. Can you explain the main causes including "
+            "the alliance system, militarism, imperialism, and nationalism? Also "
+            "how did the assassination of Archduke Franz Ferdinand trigger the "
+            "war? I want to understand the chain of events from June 28, 1914 "
+            "to the declarations of war in August 1914. Were there any attempts "
+            "to prevent the war? What role did the arms race between Britain and "
+            "Germany play? Please be detailed but organized."
+        ),
+        "output": (
+            "Task: Analyze causes of WWI for essay.\n"
+            "Structure:\n"
+            "1. Long-term causes: alliance system, militarism, imperialism, nationalism.\n"
+            "2. Arms race: Britain vs Germany (naval focus).\n"
+            "3. Trigger: assassination of Archduke Franz Ferdinand, June 28, 1914.\n"
+            "4. Chain of events: June 28 → August 1914 declarations.\n"
+            "5. Diplomatic failure / prevention attempts.\n"
+            "Detailed but organized."
+        ),
+    },
+    {
+        "instruction": (
+            "Can you explain how the human immune system works? I'm specifically "
+            "interested in the difference between innate and adaptive immunity. "
+            "What are the roles of white blood cells, antibodies, and T cells? "
+            "How do vaccines take advantage of the immune system's memory? I'm a "
+            "biology student so you can use proper terminology, but please define "
+            "any really technical terms. Also, can you explain what happens when "
+            "the immune system malfunctions – like in autoimmune diseases or "
+            "immunodeficiency? Thank you so much for the detailed explanation!"
+        ),
+        "output": (
+            "Task: Explain human immune system (biology level).\n"
+            "Cover:\n"
+            "1. Innate vs adaptive immunity – mechanisms, timing.\n"
+            "2. Key players: WBCs, antibodies, T-cells (helper, killer, memory).\n"
+            "3. Vaccine mechanism → immune memory.\n"
+            "4. Malfunctions: autoimmune diseases, immunodeficiency.\n"
+            "Use proper terminology; define technical terms."
+        ),
+    },
+    {
+        "instruction": (
+            "I'd really like to understand the basics of quantum computing. I'm "
+            "a computer science student and I keep hearing about qubits, "
+            "superposition, and entanglement, but I don't really get it. Can you "
+            "explain how quantum computers differ from classical computers? What "
+            "are the key quantum properties that make quantum computation "
+            "powerful? Give me examples of problems where quantum computers "
+            "would be much faster, like Shor's algorithm for factoring and "
+            "Grover's algorithm for search. Also, what are the current "
+            "limitations? I don't need super deep physics, just a solid "
+            "conceptual understanding."
+        ),
+        "output": (
+            "Task: Explain quantum computing fundamentals (CS student level).\n"
+            "Cover:\n"
+            "1. Classical vs quantum: bits vs qubits.\n"
+            "2. Key properties: superposition, entanglement, interference.\n"
+            "3. Quantum advantage examples: Shor's algorithm (factoring), Grover's (search).\n"
+            "4. Current limitations (decoherence, error rates, qubit count).\n"
+            "Conceptual depth, minimal physics."
+        ),
+    },
+    {
+        "instruction": (
+            "I need help understanding the greenhouse effect and climate change "
+            "for my environmental science class. Can you explain the natural "
+            "greenhouse effect and how it keeps Earth warm? Then explain how "
+            "human activities – especially burning fossil fuels, deforestation, "
+            "and agriculture – have enhanced the greenhouse effect. What are the "
+            "main greenhouse gases and their relative contributions? I'd like "
+            "to understand the difference between the greenhouse effect and "
+            "global warming. What are the predicted consequences if we don't "
+            "reduce emissions – sea level rise, extreme weather, biodiversity "
+            "loss, etc.? What are some proposed solutions?"
+        ),
+        "output": (
+            "Task: Explain greenhouse effect & climate change (env science level).\n"
+            "Structure:\n"
+            "1. Natural greenhouse effect → Earth's temperature regulation.\n"
+            "2. Enhanced greenhouse: fossil fuels, deforestation, agriculture.\n"
+            "3. Main GHGs: CO₂, CH₄, N₂O, F-gases – relative contributions.\n"
+            "4. Greenhouse effect vs global warming distinction.\n"
+            "5. Predicted consequences: sea level, weather, biodiversity.\n"
+            "6. Proposed solutions."
+        ),
+    },
+    {
+        "instruction": (
+            "I have a philosophy question. Can you explain the trolley problem "
+            "and the different ethical frameworks that people use to analyze it? "
+            "Specifically, I'd like to understand utilitarianism versus "
+            "deontological ethics and how each would approach the trolley "
+            "problem differently. What about virtue ethics? And what's the "
+            "difference between the standard trolley problem and the fat man "
+            "variant? Why do most people answer differently for each version "
+            "even though the utilitarian calculus is the same? I'm writing a "
+            "paper on this so detailed philosophical analysis would be great."
+        ),
+        "output": (
+            "Task: Analyze trolley problem through ethical frameworks.\n"
+            "Cover:\n"
+            "1. Standard trolley problem → utilitarian response (maximize lives).\n"
+            "2. Deontological perspective (Kant – means vs ends).\n"
+            "3. Virtue ethics approach.\n"
+            "4. Fat man variant – why responses differ despite same utilitarian calculus.\n"
+            "5. Psychological explanation for inconsistency.\n"
+            "Depth: philosophical analysis for paper."
+        ),
+    },
+    # ── Summarization / Condensation ────────────────────────────────────
+    {
+        "instruction": (
+            "Can you please read the following passage and give me a concise "
+            "summary? Here is the text: The theory of plate tectonics describes "
+            "the large-scale motion of seven large plates and the movements of a "
+            "larger number of smaller plates of Earth's lithosphere. The model "
+            "builds on the concept of continental drift, a theory first proposed "
+            "by Alfred Wegener in 1912. The geoscientific community accepted "
+            "plate-tectonic theory after seafloor spreading was validated in the "
+            "mid-1960s. The lithosphere, the rigid outermost shell of the planet, "
+            "is broken into tectonic plates. These plates rest on top of the "
+            "asthenosphere, a more plastic layer of the upper mantle. The plates "
+            "move relative to each other at speeds ranging from 0 to 100 mm "
+            "annually. Plate boundaries are commonly associated with geological "
+            "events such as earthquakes and the creation of topographic features. "
+            "Most of the world's active volcanoes occur along plate boundaries."
+        ),
+        "output": (
+            "Task: Summarize plate tectonics passage.\n"
+            "Key points: 7 major + smaller plates in lithosphere; built on Wegener's 1912 continental drift; accepted post-1960s seafloor spreading validation; plates rest on asthenosphere; move 0–100 mm/yr; boundaries → earthquakes, volcanoes, topographic features."
+        ),
+    },
+    {
+        "instruction": (
+            "I have a really long email thread about a project deadline and I "
+            "need to write a brief summary for my manager. Basically the client "
+            "originally wanted the deliverable by March 15th but then on February "
+            "20th they changed the scope to include an additional analytics "
+            "module. Our lead developer estimated an extra 3 weeks of work, "
+            "meaning a new target of April 5th. The project manager negotiated "
+            "with the client and they agreed to April 1st as a compromise, but "
+            "only if we deliver a preliminary version of the analytics dashboard "
+            "by March 22nd. The client is also requesting weekly status reports "
+            "starting immediately. Can you summarize this into 2-3 sentences for "
+            "my manager?"
+        ),
+        "output": (
+            "Task: Summarize project timeline email for manager (2-3 sentences).\n"
+            "Facts: Original deadline March 15 → scope change Feb 20 (added analytics module) → dev estimate +3 weeks → negotiated new deadline April 1 → condition: preliminary analytics dashboard by March 22 → client requires weekly status reports effective immediately."
+        ),
+    },
+    # ── Mixed Domain (Science/Economics/Law) ────────────────────────────
+    {
+        "instruction": (
+            "I'm trying to understand supply and demand in economics. Can you "
+            "explain the law of demand and the law of supply? What determines "
+            "the equilibrium price and quantity? How do shifts in supply or "
+            "demand curves affect equilibrium? I'd also like you to explain "
+            "price elasticity of demand – what it means, how to calculate it, "
+            "and what makes a good elastic versus inelastic. Can you give "
+            "examples of elastic and inelastic goods? Finally, what happens "
+            "when the government imposes a price ceiling or price floor? "
+            "Please explain with diagrams described in words if possible."
+        ),
+        "output": (
+            "Task: Explain supply & demand fundamentals.\n"
+            "Cover:\n"
+            "1. Law of demand; law of supply.\n"
+            "2. Equilibrium price/quantity determination.\n"
+            "3. Curve shifts → equilibrium changes.\n"
+            "4. Price elasticity of demand: definition, formula, elastic vs inelastic + examples.\n"
+            "5. Price ceiling / price floor effects.\n"
+            "Describe diagrams verbally."
+        ),
+    },
+    {
+        "instruction": (
+            "I'm a pre-law student and I need help understanding the difference "
+            "between civil law and criminal law. Can you explain the key "
+            "distinctions in terms of burden of proof, types of cases, penalties, "
+            "and who initiates the case? I'd also like to understand the "
+            "difference between common law and statutory law. What is the role "
+            "of precedent in common law systems? Can you give examples of "
+            "landmark cases that established important legal precedents? "
+            "Finally, how does the appeals process work? Please be thorough "
+            "but accessible."
+        ),
+        "output": (
+            "Task: Compare legal concepts for pre-law student.\n"
+            "Cover:\n"
+            "1. Civil vs criminal law: burden of proof, case types, penalties, initiating party.\n"
+            "2. Common law vs statutory law.\n"
+            "3. Role of precedent (stare decisis) in common law.\n"
+            "4. Landmark precedent examples.\n"
+            "5. Appeals process.\n"
+            "Thorough but accessible."
+        ),
+    },
+    {
+        "instruction": (
+            "I have a physics problem about projectile motion. A ball is thrown "
+            "from the top of a building that is 45 meters tall with an initial "
+            "horizontal velocity of 20 meters per second. Ignoring air resistance "
+            "and using g = 9.8 m/s^2, I need to find: (1) how long it takes for "
+            "the ball to hit the ground, (2) how far from the base of the "
+            "building it lands, (3) the velocity of the ball just before it hits "
+            "the ground (both magnitude and direction). Please decompose the "
+            "motion into horizontal and vertical components and solve each part "
+            "step by step."
+        ),
+        "output": (
+            "Task: Solve projectile motion problem.\n"
+            "Given: Height = 45 m; v₀ₓ = 20 m/s; v₀ᵧ = 0; g = 9.8 m/s²; no air resistance.\n"
+            "Find:\n"
+            "1. Time to ground: 45 = ½·g·t².\n"
+            "2. Horizontal range: x = v₀ₓ·t.\n"
+            "3. Final velocity: magnitude √(vₓ² + vᵧ²) and angle θ = arctan(vᵧ/vₓ).\n"
+            "Decompose into horizontal/vertical; solve step-by-step."
+        ),
+    },
+    {
+        "instruction": (
+            "Help me solve this chemistry stoichiometry problem. When 25.0 grams "
+            "of iron (Fe) reacts with excess oxygen gas (O2), iron(III) oxide "
+            "(Fe2O3) is formed. The balanced equation is 4Fe + 3O2 → 2Fe2O3. "
+            "Calculate: (a) how many moles of Fe2O3 are produced, (b) how many "
+            "grams of Fe2O3 are produced, and (c) how many grams of O2 are "
+            "consumed. The molar masses are Fe = 55.845 g/mol, O = 16.00 g/mol, "
+            "Fe2O3 = 159.69 g/mol. Show all dimensional analysis and mole "
+            "ratios clearly."
+        ),
+        "output": (
+            "Task: Stoichiometry calculation.\n"
+            "Reaction: 4Fe + 3O₂ → 2Fe₂O₃.\n"
+            "Given: 25.0 g Fe; excess O₂; M(Fe)=55.845, M(O)=16.00, M(Fe₂O₃)=159.69 g/mol.\n"
+            "Find:\n"
+            "(a) mol Fe₂O₃ produced (mole ratio 4Fe:2Fe₂O₃).\n"
+            "(b) grams Fe₂O₃ produced.\n"
+            "(c) grams O₂ consumed (mole ratio 4Fe:3O₂).\n"
+            "Show dimensional analysis."
+        ),
+    },
+    {
+        "instruction": (
+            "I need to understand the water cycle for my earth science class. "
+            "Can you explain each stage – evaporation, condensation, "
+            "precipitation, collection, and transpiration? How does solar energy "
+            "drive the cycle? What role do oceans play versus freshwater sources? "
+            "I'd also like to know how human activities like deforestation, "
+            "urbanization, and pollution affect the water cycle. Can you include "
+            "some statistics about how much water is in each reservoir (oceans, "
+            "ice caps, groundwater, fresh surface water)? Thank you."
+        ),
+        "output": (
+            "Task: Explain water cycle (earth science level).\n"
+            "Cover:\n"
+            "1. Stages: evaporation, condensation, precipitation, collection, transpiration.\n"
+            "2. Solar energy as driver.\n"
+            "3. Oceans vs freshwater role.\n"
+            "4. Human impacts: deforestation, urbanization, pollution.\n"
+            "5. Water reservoir stats: oceans, ice caps, groundwater, surface.\n"
+            "Include statistics."
+        ),
+    },
+    # ── Math with Code ──────────────────────────────────────────────────
+    {
+        "instruction": (
+            "I need a Python function to solve the knapsack problem using dynamic "
+            "programming. The inputs are a list of items where each item has a "
+            "weight and a value, and a maximum capacity W. For example, items = "
+            "[(2, 3), (3, 4), (4, 5), (5, 6)] and W = 8. The function should "
+            "return the maximum value achievable and the list of items selected. "
+            "Please explain the DP table construction and the backtracking to "
+            "find selected items. Time complexity should be O(nW) and space "
+            "O(nW). Include test cases."
+        ),
+        "output": (
+            "Task: 0/1 Knapsack – DP solution in Python.\n"
+            "Input: items = [(weight, value), ...]; capacity W.\n"
+            "Example: items=[(2,3),(3,4),(4,5),(5,6)], W=8.\n"
+            "Output: (max_value, selected_items).\n"
+            "Requirements: DP table construction + backtracking; O(nW) time/space.\n"
+            "Include explanation and test cases."
+        ),
+    },
+    {
+        "instruction": (
+            "I'm working on a machine learning project and I need to implement "
+            "gradient descent from scratch in Python to minimize a simple "
+            "quadratic function f(x) = 3x^2 - 12x + 7. Can you write the code "
+            "that starts from an initial guess x0 = 0, uses a learning rate of "
+            "0.1, and runs for 100 iterations? I want to see x converge to the "
+            "minimum. Also compute the derivative analytically (f'(x) = 6x - 12) "
+            "and show me a plot of how x changes over iterations. Please also "
+            "explain what happens if the learning rate is too high or too low."
+        ),
+        "output": (
+            "Task: Implement gradient descent in Python for f(x) = 3x² − 12x + 7.\n"
+            "Params: x₀=0; lr=0.1; iterations=100.\n"
+            "Derivative: f'(x) = 6x − 12.\n"
+            "Output: convergence trace + plot of x vs iteration.\n"
+            "Discuss lr sensitivity (too high → diverge, too low → slow)."
+        ),
+    },
 ]

@@ -26,7 +26,11 @@ SYSTEM_MESSAGE = (
     "5. NEVER add information not in the original prompt.\n"
     "6. ALWAYS produce at least 40% fewer tokens than the input—aim for 50%+.\n"
     "7. The compressed prompt must be immediately usable by another LLM.\n"
-    "8. Even short prompts must be compressed—strip ALL fluff, no exceptions."
+    "8. Even short prompts must be compressed—strip ALL fluff, no exceptions.\n"
+    "9. PRESERVE all numbers, formulas, equations, variable names, units, and "
+    "quantitative constraints EXACTLY as given—never round, drop, or rephrase them.\n"
+    "10. PRESERVE all proper nouns, dates, named entities, and domain-specific "
+    "terminology—compress the framing, not the facts."
 )
 
 

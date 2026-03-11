@@ -233,6 +233,108 @@ def _load_mmlu(n: int, rng: random.Random) -> list[dict]:
     return samples
 
 
+_HUMANEVAL_WRAPPERS = [
+    (
+        "Hey, I need you to write a Python function for me. Please implement "
+        "the following: {q} Make sure your solution is correct and passes all "
+        "edge cases. Thanks so much!"
+    ),
+    (
+        "Hi! Could you help me implement this Python function? Here's the "
+        "docstring: {q} Please write clean, correct Python code. I'd really "
+        "appreciate it!"
+    ),
+    (
+        "I'm working on a coding challenge and I need help. Can you write "
+        "a Python function that does the following? {q} Please make sure it's "
+        "correct and handles edge cases. Thank you!"
+    ),
+    (
+        "Would you mind implementing this function in Python? I've been stuck "
+        "on it. Here's the problem: {q} Please provide a correct, working "
+        "solution. Thanks a lot!"
+    ),
+]
+
+_CODE_SYSTEM = (
+    "Write a Python function that solves the given problem. Output ONLY the "
+    "function code, nothing else. Do not include test cases, explanations, or "
+    "markdown formatting — just the raw Python function."
+)
+
+
+def _load_humaneval(n: int, rng: random.Random) -> list[dict]:
+    from datasets import load_dataset
+    ds = load_dataset("openai/openai_humaneval", split="test")
+    indices = rng.sample(range(len(ds)), min(n, len(ds)))
+    samples = []
+    for i in indices:
+        s = ds[i]
+        verbose = rng.choice(_HUMANEVAL_WRAPPERS).format(q=s["prompt"])
+        samples.append({
+            "gold": s["canonical_solution"],
+            "verbose": verbose,
+            "prompt": s["prompt"],
+            "test": s["test"],
+            "entry_point": s["entry_point"],
+        })
+    return samples
+
+
+def _extract_code(text: str) -> str:
+    """Extract Python code from model output, stripping markdown fences."""
+    # Try extracting from ```python ... ``` blocks
+    m = re.search(r"```(?:python)?\s*\n(.*?)```", text, re.DOTALL)
+    if m:
+        return m.group(1).strip()
+    # Otherwise use the raw text
+    return text.strip()
+
+
+def _evaluate_humaneval_batch(
+    model, tokenizer,
+    prompt_samples: list[tuple[str, dict]],
+    label: str = "",
+) -> tuple[float, float]:
+    """Evaluate pass@1 on HumanEval and return (accuracy%, avg_tokens)."""
+    correct = 0
+    total_tokens = 0
+    n = len(prompt_samples)
+    for i, (prompt, sample) in enumerate(prompt_samples):
+        output = _generate(model, tokenizer, prompt, _CODE_SYSTEM,
+                           max_new_tokens=512)
+        code = _extract_code(output)
+        total_tokens += len(tokenizer.encode(prompt, add_special_tokens=False))
+
+        # Build the full code: function header + generated body + tests
+        full_code = sample["prompt"] + code + "\n" + sample["test"]
+        # Also try: just the generated code + tests
+        full_code_alt = code + "\n" + sample["test"]
+
+        passed = False
+        for candidate in [full_code, full_code_alt]:
+            try:
+                exec_globals: dict = {}
+                exec(candidate, exec_globals)  # noqa: S102
+                check_fn = exec_globals.get("check")
+                if check_fn:
+                    check_fn(exec_globals.get(sample["entry_point"]))
+                    passed = True
+                    break
+            except Exception:
+                continue
+
+        if passed:
+            correct += 1
+        if (i + 1) % 25 == 0:
+            tag = f"  [{label}]" if label else ""
+            print(f"{tag} [{i+1}/{n}] running pass@1: {correct/(i+1)*100:.1f}%")
+
+    acc = correct / n * 100 if n > 0 else 0.0
+    avg_tok = total_tokens / n if n > 0 else 0.0
+    return acc, avg_tok
+
+
 # ---------------------------------------------------------------------------
 # Pareto plot
 # ---------------------------------------------------------------------------
@@ -313,7 +415,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Pareto curve experiment")
     parser.add_argument("--config", type=str, default=None)
     parser.add_argument("--adapter", type=str, default=None)
-    parser.add_argument("--task", choices=["gsm8k", "mmlu"], default="gsm8k",
+    parser.add_argument("--task", choices=["gsm8k", "mmlu", "humaneval"], default="gsm8k",
                         help="Downstream benchmark task")
     parser.add_argument("--n-samples", type=int, default=100,
                         help="Number of examples per condition")
@@ -334,8 +436,12 @@ def main() -> None:
     # Load eval samples
     # ------------------------------------------------------------------
     print(f"Loading {args.n_samples} {args.task.upper()} samples...")
-    samples = (_load_gsm8k(args.n_samples, rng) if args.task == "gsm8k"
-               else _load_mmlu(args.n_samples, rng))
+    if args.task == "gsm8k":
+        samples = _load_gsm8k(args.n_samples, rng)
+    elif args.task == "mmlu":
+        samples = _load_mmlu(args.n_samples, rng)
+    else:
+        samples = _load_humaneval(args.n_samples, rng)
     verbose_prompts = [s["verbose"] for s in samples]
     golds = [s["gold"] for s in samples]
     print(f"Loaded {len(samples)} samples.\n")
@@ -444,7 +550,11 @@ def main() -> None:
 
     # ── Condition A ────────────────────────────────────────────────────
     print("[A] Evaluating original prompts...")
-    a_acc, _ = _evaluate_batch(model, tokenizer, a_pairs, args.task, "A")
+    if args.task == "humaneval":
+        a_he_pairs = [(p, s) for p, s in zip(verbose_prompts, samples)]
+        a_acc, _ = _evaluate_humaneval_batch(model, tokenizer, a_he_pairs, "A")
+    else:
+        a_acc, _ = _evaluate_batch(model, tokenizer, a_pairs, args.task, "A")
     print(f"    Accuracy: {a_acc:.1f}%")
     results["conditions"]["A_original"] = {
         "compression_pct": 0.0,
@@ -454,7 +564,11 @@ def main() -> None:
 
     # ── Condition D ────────────────────────────────────────────────────
     print("[D] Evaluating our compressed prompts...")
-    d_acc, _ = _evaluate_batch(model, tokenizer, d_pairs, args.task, "D")
+    if args.task == "humaneval":
+        d_he_pairs = [(cp, s) for (cp, _), s in zip(d_pairs, samples)]
+        d_acc, _ = _evaluate_humaneval_batch(model, tokenizer, d_he_pairs, "D")
+    else:
+        d_acc, _ = _evaluate_batch(model, tokenizer, d_pairs, args.task, "D")
     print(f"    Accuracy: {d_acc:.1f}%  (compression: {d_comp_pct:.1f}%)")
     results["conditions"]["D_ours"] = {
         "compression_pct": round(d_comp_pct, 2),
@@ -464,7 +578,11 @@ def main() -> None:
 
     # ── Condition C ────────────────────────────────────────────────────
     print("[C] Evaluating zero-shot compressed prompts...")
-    c_acc, _ = _evaluate_batch(model, tokenizer, c_pairs, args.task, "C")
+    if args.task == "humaneval":
+        c_he_pairs = [(cp, s) for (cp, _), s in zip(c_pairs, samples)]
+        c_acc, _ = _evaluate_humaneval_batch(model, tokenizer, c_he_pairs, "C")
+    else:
+        c_acc, _ = _evaluate_batch(model, tokenizer, c_pairs, args.task, "C")
     print(f"    Accuracy: {c_acc:.1f}%  (compression: {c_comp_pct:.1f}%)")
     results["conditions"]["C_zeroshot"] = {
         "compression_pct": round(c_comp_pct, 2),
@@ -481,8 +599,12 @@ def main() -> None:
             r = entry["rate"]
             ac = entry["actual_compression_pct"]
             print(f"    rate={r:.1f}  ({ac:.1f}% compression)...")
-            acc, _ = _evaluate_batch(model, tokenizer, entry["pairs"],
-                                     args.task, f"B@{r}")
+            if args.task == "humaneval":
+                b_he_pairs = [(cp, s) for (cp, _), s in zip(entry["pairs"], samples)]
+                acc, _ = _evaluate_humaneval_batch(model, tokenizer, b_he_pairs, f"B@{r}")
+            else:
+                acc, _ = _evaluate_batch(model, tokenizer, entry["pairs"],
+                                         args.task, f"B@{r}")
             print(f"    Accuracy: {acc:.1f}%")
             rec = {
                 "rate": r,

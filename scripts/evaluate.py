@@ -204,6 +204,91 @@ _EVAL_PROMPTS = [
         "example tests for a user registration endpoint? Please include both "
         "happy path and error cases. Thank you so much!"
     ),
+    # ── Math / Reasoning prompts ────────────────────────────────────────
+    # 21 – Word problem (rate/time)
+    (
+        "Hey, can you help me with a math problem? A car travels from City A "
+        "to City B at 60 km/h and returns at 40 km/h. The total distance is "
+        "240 km one way. What is the average speed for the entire round trip? "
+        "Please show your work step by step and explain why you can't just "
+        "average the two speeds. Thanks!"
+    ),
+    # 22 – Probability
+    (
+        "I need some help understanding this probability question for my stats "
+        "class. A bag has 8 red marbles, 5 blue marbles, and 7 green marbles. "
+        "If I draw 3 marbles without replacement, what is the probability that "
+        "all 3 are different colors? Please show the work using combinations "
+        "and give the final answer as a fraction and decimal. Thank you!"
+    ),
+    # 23 – Algebra / Economics
+    (
+        "Hi! I'm working on a microeconomics problem. A company's total cost "
+        "function is C(q) = 0.5q^2 + 10q + 200, where q is the quantity "
+        "produced. The revenue function is R(q) = 50q - 0.5q^2. Can you find "
+        "the profit-maximizing quantity, the maximum profit, and the break-even "
+        "points? Show all calculus steps. I'd really appreciate it!"
+    ),
+    # 24 – Physics
+    (
+        "Could you please help me solve this physics problem about circular "
+        "motion? A 0.5 kg ball is attached to a string and swung in a vertical "
+        "circle with a radius of 1.2 meters. What is the minimum speed at the "
+        "top of the circle so the string remains taut? What is the tension in "
+        "the string at the bottom if the speed there is 8 m/s? Use g = 9.8 m/s^2. "
+        "Please show each step. Thanks so much!"
+    ),
+    # 25 – General QA (biology)
+    (
+        "I'm studying for my biology final exam and I'm confused about the "
+        "differences between mitosis and meiosis. Could you explain the key "
+        "stages of each, how many daughter cells are produced, whether they "
+        "are diploid or haploid, and where in the body each process occurs? "
+        "A comparison table would be really helpful. Thanks a lot!"
+    ),
+    # 26 – General QA (history)
+    (
+        "Hey! Can you explain the main causes and consequences of the French "
+        "Revolution? I know it started in 1789 but I'm fuzzy on the details. "
+        "What were the social, economic, and political factors? What role did "
+        "the Enlightenment play? How did it end and what was the legacy? "
+        "I'm writing a short essay so a structured overview would be great. "
+        "Thanks!"
+    ),
+    # 27 – Logic puzzle
+    (
+        "I have a logic puzzle. There are three boxes: one has only apples, "
+        "one has only oranges, and one has a mix. All three labels are wrong. "
+        "You can pick one fruit from one box. Which box do you pick from, and "
+        "how can you figure out the correct labels for all three boxes with "
+        "just one pick? Please explain your reasoning step by step."
+    ),
+    # 28 – Chemistry
+    (
+        "I need help balancing this redox reaction in acidic solution: "
+        "MnO4^- + Fe^2+ → Mn^2+ + Fe^3+. Can you show the half-reaction "
+        "method step by step? I need to see the oxidation half-reaction, "
+        "the reduction half-reaction, balancing electrons, and the final "
+        "balanced equation. Please also identify the oxidizing and reducing "
+        "agents. I'm really struggling with this. Thank you!"
+    ),
+    # 29 – Geometry visualization
+    (
+        "Hi! I'm studying for the GRE and I need help with this geometry "
+        "problem. A cylinder has a radius of 5 cm and a height of 12 cm. "
+        "A cone is inscribed inside the cylinder so it shares the same base "
+        "and height. What is the volume of the space between the cylinder "
+        "and the cone? Express your answer in terms of pi and also as a "
+        "decimal. Show all formulas and steps. Thanks!"
+    ),
+    # 30 – Summarization / condensation
+    (
+        "Can you summarize the key concepts of Darwin's theory of evolution by "
+        "natural selection? I need the main principles: variation, inheritance, "
+        "selection pressure, differential survival and reproduction, and how "
+        "these lead to adaptation over time. Keep it concise but complete – "
+        "I need about 150 words for a study guide. Thanks so much!"
+    ),
 ]
 
 
