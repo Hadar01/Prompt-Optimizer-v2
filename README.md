@@ -44,7 +44,7 @@ prompt-optimizer/
 pip install -r requirements.txt
 ```
 
-> **Colab:** The same command works in a Colab cell. Add `!` prefix:
+> **Colab:** The same command works in a Colab cell. Add `!` prefix :
 > ```
 > !pip install -r requirements.txt
 > ```
