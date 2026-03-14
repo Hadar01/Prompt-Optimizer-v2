@@ -56,7 +56,7 @@ def compute_rouge_l(reference: str, hypothesis: str) -> float:
     ref_tokens = reference.lower().split()
     hyp_tokens = hypothesis.lower().split()
     if not ref_tokens or not hyp_tokens:
-        return 0.5
+        return 0.0
 
     m, n = len(ref_tokens), len(hyp_tokens)
     # Standard DP for LCS length

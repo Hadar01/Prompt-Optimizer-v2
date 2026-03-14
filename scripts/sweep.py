@@ -75,11 +75,8 @@ def _ngram_cosine(a: str, b: str, n: int = 3) -> float:
     vocab = set(va) | set(vb)
     if not vocab:
         return 0.5
-    arr_a = [va.get(k, 0) for k in vocab]
-    arr_b = [vb.get(k, 0) for k in vocab]
-    import numpy as np
-    arr_a = np.array(arr_a, dtype=float)
-    arr_b = np.array(arr_b, dtype=float)
+    arr_a = np.array([va.get(k, 0) for k in vocab], dtype=float)
+    arr_b = np.array([vb.get(k, 0) for k in vocab], dtype=float)
     denom = float(np.linalg.norm(arr_a) * np.linalg.norm(arr_b))
     return float(np.dot(arr_a, arr_b) / denom) if denom > 0 else 0.5
 

@@ -183,7 +183,21 @@ _CONSTRAINT_PATTERNS: list[tuple[re.Pattern, str]] = [
         r"(?<!\w)"                    # not preceded by a word char
         r"(?:"
         r"\d+(?:[.,]\d+)*"           # integer or decimal: 42, 3.14, 1,000
-        r"(?:\s*%|\s*(?:ms|kb|mb|gb|tb|hz|khz|mhz|ghz|px|pt|em|rem|rpm|rps|req))?"  # specific units only
+        # Optional unit suffix — limited to common technical abbreviations to
+        # avoid false positives on words like "for", "is", "in".
+        r"(?:\s*%"                    # percentage
+        r"|\s*(?:"
+        r"ms|us|ns|s"                # time: milliseconds, microseconds, nanoseconds, seconds
+        r"|kb|mb|gb|tb|pb"           # storage
+        r"|hz|khz|mhz|ghz"           # frequency
+        r"|px|pt|em|rem|vw|vh"       # CSS units
+        r"|rpm|rps|req|qps|tps"      # throughput
+        r"|fps|bps|kbps|mbps|gbps"   # rate
+        r"|m|km|cm|mm|mi|ft|in"      # length
+        r"|kg|mg|g|lb|oz"            # mass
+        r"|°c|°f|k"                  # temperature
+        r")(?!\w)"                   # not followed by word char (avoids "kbytes")
+        r")?"
         r"|0x[0-9A-Fa-f]+"           # hex literals
         r"|\d+(?:\.\d+)?[eE][+-]?\d+" # scientific notation
         r")"
@@ -251,13 +265,17 @@ def _protect_hard_constraints(text: str) -> str:
     prev = 0
     for start, end in merged:
         result.append(text[prev:start])
-        span = text[start:end].strip()
-        if span:
-            result.append(f"{_KEEP_OPEN}{span}{_KEEP_CLOSE}")
-            # Re-append any trailing whitespace that was stripped
-            trailing = text[start:end][len(span):]
-            if trailing:
-                result.append(trailing)
+        raw_span = text[start:end]       # original substring including any whitespace
+        stripped = raw_span.strip()
+        if stripped:
+            # Preserve any leading whitespace before the tagged content
+            lead = len(raw_span) - len(raw_span.lstrip())
+            tail = len(raw_span) - len(raw_span.rstrip())
+            if lead:
+                result.append(raw_span[:lead])
+            result.append(f"{_KEEP_OPEN}{stripped}{_KEEP_CLOSE}")
+            if tail:
+                result.append(raw_span[-tail:])
         prev = end
     result.append(text[prev:])
     return "".join(result)

@@ -49,3 +49,5 @@ Thumbs.db
 *.log
 wandb/
 runs/
+outputs/sweep_results.json
+outputs/sweep_pareto.png
