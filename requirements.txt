@@ -10,3 +10,4 @@ protobuf>=4.25.0
 gradio>=4.20.0
 pyyaml>=6.0
 matplotlib>=3.7.0
+optuna>=3.6.1

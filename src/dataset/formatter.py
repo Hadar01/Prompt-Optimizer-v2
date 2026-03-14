@@ -30,7 +30,10 @@ SYSTEM_MESSAGE = (
     "9. PRESERVE all numbers, formulas, equations, variable names, units, and "
     "quantitative constraints EXACTLY as given—never round, drop, or rephrase them.\n"
     "10. PRESERVE all proper nouns, dates, named entities, and domain-specific "
-    "terminology—compress the framing, not the facts."
+    "terminology—compress the framing, not the facts.\n"
+    "11. Any token wrapped in <keep>…</keep> tags MUST appear verbatim in your "
+    "output—these are hard constraints that cannot be paraphrased or omitted. "
+    "Drop the <keep> tags themselves; keep only the content inside them."
 )
 
 

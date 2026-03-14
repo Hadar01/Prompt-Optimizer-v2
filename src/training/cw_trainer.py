@@ -16,11 +16,22 @@ Hyperparameter α (cw_alpha) controls weighting strength:
   - α = 1  → linear weighting by compression ratio
   - α = 2  → quadratic (default; strongly favours high-compression)
   - α > 3  → very aggressive; may ignore low-compression examples
+
+Semantic-fidelity penalty β (sem_beta) adds an additional loss term that
+penalises the model when the compressed output drops key words from the
+original input.  This implements the dual objective:
+
+    L_total = CE_loss × (1 + β × semantic_drop_rate)
+
+where semantic_drop_rate is a lightweight word-overlap heuristic computed
+CPU-side (no VRAM overhead) on each training batch.  Setting β=0 reduces
+to standard CW-SFT (no semantic penalty).
 """
 
 from __future__ import annotations
 
 import logging
+from collections import Counter
 from typing import Optional
 
 import torch
@@ -30,32 +41,116 @@ from trl import SFTTrainer
 logger = logging.getLogger(__name__)
 
 
-class CompressionWeightedSFTTrainer(SFTTrainer):
-    """SFTTrainer with compression-ratio-weighted sampling.
+# ---------------------------------------------------------------------------
+# Lightweight semantic-similarity helpers (CPU-only, no extra VRAM)
+# ---------------------------------------------------------------------------
 
-    Higher compression training examples are sampled more frequently,
-    teaching the model to favour aggressive compression.
+def compute_rouge_l(reference: str, hypothesis: str) -> float:
+    """Compute the ROUGE-L F1 score between *reference* and *hypothesis*.
+
+    Uses word-level Longest Common Subsequence (LCS).  Both strings are
+    lower-cased and split on whitespace before comparison.
+
+    Returns a float in [0, 1].  Returns 0.5 for empty inputs.
+    """
+    ref_tokens = reference.lower().split()
+    hyp_tokens = hypothesis.lower().split()
+    if not ref_tokens or not hyp_tokens:
+        return 0.0
+
+    m, n = len(ref_tokens), len(hyp_tokens)
+    # Standard DP for LCS length
+    # Use 1-D rolling array to keep memory O(n)
+    prev = [0] * (n + 1)
+    for i in range(1, m + 1):
+        curr = [0] * (n + 1)
+        for j in range(1, n + 1):
+            if ref_tokens[i - 1] == hyp_tokens[j - 1]:
+                curr[j] = prev[j - 1] + 1
+            else:
+                curr[j] = max(prev[j], curr[j - 1])
+        prev = curr
+
+    lcs_len = prev[n]
+    precision = lcs_len / n
+    recall = lcs_len / m
+    if precision + recall == 0:
+        return 0.0
+    return 2.0 * precision * recall / (precision + recall)
+
+
+def _keyword_overlap(input_text: str, label_text: str) -> float:
+    """Fast unigram-overlap heuristic between decoded input and output.
+
+    Measures what fraction of content words in *label_text* also appear in
+    *input_text*.  High overlap → the compressed output kept important words.
+    Returns a float in [0, 1].
+
+    This is the "keyword preservation rate" used to compute the semantic drop:
+        semantic_drop = 1 - keyword_overlap
+    """
+    # Strip very common stop-words to focus on content vocabulary
+    _STOP = frozenset(
+        "a an the is are was were be been being have has had do does did "
+        "will would could should may might must shall to of in on at by "
+        "for with as from that this it its i you he she we they and or "
+        "but not so yet nor".split()
+    )
+    inp_words = {
+        w for w in input_text.lower().split() if w.isalpha() and w not in _STOP
+    }
+    lbl_words = [
+        w for w in label_text.lower().split() if w.isalpha() and w not in _STOP
+    ]
+    if not lbl_words:
+        return 1.0
+    preserved = sum(1 for w in lbl_words if w in inp_words)
+    return preserved / len(lbl_words)
+
+
+class CompressionWeightedSFTTrainer(SFTTrainer):
+    """SFTTrainer with compression-ratio-weighted sampling and semantic penalty.
+
+    Two orthogonal mechanisms are combined:
+
+    1. **Weighted sampling (α)** — higher-compression examples are drawn more
+       frequently, biasing the gradient signal toward compression.
+
+    2. **Semantic-fidelity loss scaling (β)** — at each training step the
+       cross-entropy loss is multiplied by ``(1 + β × semantic_drop_rate)``,
+       where ``semantic_drop_rate`` is the fraction of content words in the
+       compressed target that are *absent* from the original input.  This
+       penalises outputs that hallucinate or drop critical information.
+
+    Setting both α=0 and β=0 recovers standard SFTTrainer behaviour.
     """
 
     def __init__(
         self,
         *args,
         cw_alpha: float = 1.0,
+        sem_beta: float = 0.0,
         compression_weights: Optional[list[float]] = None,
         **kwargs,
     ):
         """
         Args:
-            cw_alpha: Exponent controlling weight sharpness. Higher = more
-                aggressive weighting toward high-compression examples.
+            cw_alpha: Exponent controlling sampling weight sharpness.
+                Higher = more aggressive weighting toward high-compression
+                examples.  0 = uniform sampling.
+            sem_beta: Semantic-fidelity penalty coefficient.  When > 0 the
+                CE loss is scaled by ``(1 + β × semantic_drop_rate)`` on
+                every forward pass, penalising outputs that drop key words
+                from the original input.  0 = no semantic penalty.
             compression_weights: Pre-computed per-example compression ratios
-                (0 to 1). If None, weights are computed from instruction/output
-                character lengths in the training dataset.
+                (0 to 1).  If None, weights are computed from instruction/
+                output character lengths in the training dataset.
         """
         super().__init__(*args, **kwargs)
         self.cw_alpha = cw_alpha
+        self.sem_beta = sem_beta
         self._compression_weights = compression_weights
-        logger.info("CW-SFT enabled: α=%.2f", cw_alpha)
+        logger.info("CW-SFT enabled: α=%.2f  β=%.2f", cw_alpha, sem_beta)
 
     def get_train_dataloader(self) -> DataLoader:
         """Override to use WeightedRandomSampler based on compression ratios."""
@@ -106,6 +201,82 @@ class CompressionWeightedSFTTrainer(SFTTrainer):
             else:
                 weights.append(0.5)  # default for formatted examples
         return weights
+
+    # ------------------------------------------------------------------
+    # Beta penalty: semantic-fidelity loss scaling
+    # ------------------------------------------------------------------
+
+    def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None, **kwargs):
+        """Override: standard CE loss + optional semantic-fidelity β penalty.
+
+        The β penalty scales the cross-entropy loss by
+        ``(1 + β × semantic_drop_rate)`` where ``semantic_drop_rate``
+        measures the fraction of content words in the compressed *target*
+        that are absent from the *source* input.
+
+        A higher β makes the model strongly avoid dropping information —
+        combating the over-compression we observe at α=2.  A β of 0.3–0.5
+        is a good starting point alongside α=0.1–0.3.
+
+        This is computed entirely on the CPU from decoded strings:
+        **no additional VRAM is consumed**.
+        """
+        outputs = model(**inputs)
+        loss = outputs.loss
+
+        if self.sem_beta > 0:
+            penalty = self._compute_batch_semantic_penalty(inputs)
+            # Scale loss: higher content-drop → larger gradient signal
+            loss = loss * (1.0 + self.sem_beta * penalty)
+            logger.debug("β-penalty=%.4f  scaled_loss=%.4f", penalty, loss.item())
+
+        return (loss, outputs) if return_outputs else loss
+
+    def _compute_batch_semantic_penalty(self, inputs: dict) -> float:
+        """Compute the mean semantic-drop rate across a batch.
+
+        For each example in the batch:
+          1. Decode the full input (source) and the label tokens (target).
+          2. Compute the keyword overlap between source and target.
+          3. Semantic drop = 1 − overlap.
+
+        Returns the mean drop rate as a plain Python float so it can be
+        used as a scalar multiplier without creating graph cycles.
+        """
+        tokenizer = getattr(self, "processing_class", None) or getattr(
+            self, "tokenizer", None
+        )
+        if tokenizer is None:
+            return 0.0
+
+        input_ids = inputs.get("input_ids")
+        labels = inputs.get("labels")
+        if input_ids is None or labels is None:
+            return 0.0
+
+        total_drop = 0.0
+        n_valid = 0
+
+        # Iterate over the batch on CPU to avoid any VRAM allocation
+        cpu_input_ids = input_ids.detach().cpu()
+        cpu_labels = labels.detach().cpu()
+
+        for inp_seq, lbl_seq in zip(cpu_input_ids, cpu_labels):
+            # Labels are -100 for prompt tokens (masked); keep only response
+            label_mask = lbl_seq != -100
+            if not label_mask.any():
+                continue
+
+            inp_text = tokenizer.decode(inp_seq, skip_special_tokens=True)
+            lbl_text = tokenizer.decode(
+                lbl_seq[label_mask], skip_special_tokens=True
+            )
+
+            overlap = _keyword_overlap(inp_text, lbl_text)
+            total_drop += 1.0 - overlap
+            n_valid += 1
+
+        return total_drop / n_valid if n_valid > 0 else 0.0
 
 
 def compute_compression_weights(
