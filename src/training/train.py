@@ -194,6 +194,7 @@ def train(
             eval_dataset=val_ds,
             processing_class=tokenizer,
             cw_alpha=cw_alpha,
+            sem_beta=sem_beta,
             compression_weights=compression_weights,
         )
     else:

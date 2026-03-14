@@ -152,6 +152,8 @@ def generate_synthetic_dataset(
 
     The augmentations only modify the *instruction* side so the compressed
     target stays fixed – this teaches the model to compress varied phrasings.
+    Hard constraints (numbers, proper nouns, code identifiers) are wrapped in
+    ``<keep>…</keep>`` tags so the model learns to preserve them verbatim.
     """
     rng = random.Random(seed)
     examples = list(SEED_EXAMPLES)  # originals
@@ -170,6 +172,98 @@ def generate_synthetic_dataset(
 
 
 # ---------------------------------------------------------------------------
+# Hard-constraint protection
+# ---------------------------------------------------------------------------
+
+# Regex patterns for tokens that must never be dropped during compression.
+# Each entry is a (pattern, description) tuple.
+_CONSTRAINT_PATTERNS: list[tuple[re.Pattern, str]] = [
+    # Numbers, decimals, percentages, currency amounts, and code-style values
+    (re.compile(
+        r"(?<!\w)"                    # not preceded by a word char
+        r"(?:"
+        r"\d+(?:[.,]\d+)*"           # integer or decimal: 42, 3.14, 1,000
+        r"(?:\s*%|\s*(?:ms|kb|mb|gb|tb|hz|khz|mhz|ghz|px|pt|em|rem|rpm|rps|req))?"  # specific units only
+        r"|0x[0-9A-Fa-f]+"           # hex literals
+        r"|\d+(?:\.\d+)?[eE][+-]?\d+" # scientific notation
+        r")"
+        r"(?!\w)"
+    ), "number"),
+    # Camel-case identifiers and SCREAMING_SNAKE constants (code symbols)
+    (re.compile(
+        r"\b(?:[A-Z][a-z]+){2,}\b"   # CamelCase (2+ components)
+        r"|\b[A-Z]{2,}_[A-Z_]{2,}\b" # SCREAMING_SNAKE
+    ), "code_identifier"),
+    # dotted names: module.function, package.Class
+    (re.compile(r"\b[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*){1,}\b"), "dotted_name"),
+    # Proper nouns: Title Case words that appear mid-sentence.
+    # Match capitalised words of length ≥ 4 at a word boundary.
+    # We include multi-word proper names (e.g. "New York", "Amazon Web Services").
+    # Note: this may occasionally tag sentence-opening words, which is acceptable
+    # — tagging extra tokens is safer than missing critical named entities.
+    (re.compile(
+        r"\b[A-Z][a-z]{3,}"            # capital + 3+ lowercase letters
+        r"(?:\s+[A-Z][a-z]+)*"         # optional additional name components
+    ), "proper_noun"),
+]
+
+# Tag name used to mark hard constraints in training data
+_KEEP_OPEN = "<keep>"
+_KEEP_CLOSE = "</keep>"
+
+
+def _protect_hard_constraints(text: str) -> str:
+    """Wrap hard constraints in ``<keep>…</keep>`` tags.
+
+    Scans *text* for numbers, code identifiers, dotted names, and proper
+    nouns.  Each match is wrapped so the compression model learns that
+    tagged tokens must be reproduced verbatim in the output.
+
+    Overlapping or adjacent matches are merged to avoid double-tagging.
+    Already-tagged spans are left intact.
+
+    Args:
+        text: Raw instruction string.
+
+    Returns:
+        Instruction string with hard constraints tagged.
+    """
+    # Collect all match intervals from every pattern
+    intervals: list[tuple[int, int]] = []
+    for pattern, _ in _CONSTRAINT_PATTERNS:
+        for m in pattern.finditer(text):
+            intervals.append((m.start(), m.end()))
+
+    if not intervals:
+        return text
+
+    # Sort and merge overlapping / adjacent intervals
+    intervals.sort()
+    merged: list[tuple[int, int]] = [intervals[0]]
+    for start, end in intervals[1:]:
+        if start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+
+    # Rebuild string with tags inserted
+    result: list[str] = []
+    prev = 0
+    for start, end in merged:
+        result.append(text[prev:start])
+        span = text[start:end].strip()
+        if span:
+            result.append(f"{_KEEP_OPEN}{span}{_KEEP_CLOSE}")
+            # Re-append any trailing whitespace that was stripped
+            trailing = text[start:end][len(span):]
+            if trailing:
+                result.append(trailing)
+        prev = end
+    result.append(text[prev:])
+    return "".join(result)
+
+
+# ---------------------------------------------------------------------------
 # Validation & cleaning
 # ---------------------------------------------------------------------------
 
@@ -179,8 +273,18 @@ def _clean_text(text: str) -> str:
     return text
 
 
-def validate_and_clean(records: list[dict[str, str]]) -> list[dict[str, str]]:
-    """Drop invalid records and normalise whitespace."""
+def validate_and_clean(
+    records: list[dict[str, str]],
+    protect_constraints: bool = True,
+) -> list[dict[str, str]]:
+    """Drop invalid records, normalise whitespace, and tag hard constraints.
+
+    Args:
+        records: Raw list of {instruction, output} dicts.
+        protect_constraints: If True (default), wrap numbers, proper nouns,
+            and code identifiers in ``<keep>`` tags so the model learns to
+            preserve critical tokens verbatim.
+    """
     valid: list[dict[str, str]] = []
     for i, rec in enumerate(records):
         if not isinstance(rec, dict):
@@ -191,7 +295,11 @@ def validate_and_clean(records: list[dict[str, str]]) -> list[dict[str, str]]:
         if not inst or not out:
             logger.warning("Record %d has empty instruction or output – skipping.", i)
             continue
-        valid.append({"instruction": _clean_text(inst), "output": _clean_text(out)})
+        inst = _clean_text(inst)
+        out = _clean_text(out)
+        if protect_constraints:
+            inst = _protect_hard_constraints(inst)
+        valid.append({"instruction": inst, "output": out})
     logger.info("Validation: %d / %d records passed.", len(valid), len(records))
     return valid
 

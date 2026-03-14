@@ -1,0 +1,42 @@
+[
+  {
+    "alpha": 0.3,
+    "beta": 0.1,
+    "avg_compression_ratio": 0.5519,
+    "avg_semantic_sim": 0.4462,
+    "pareto_score": 0.2463,
+    "weight_mean": 0.7344,
+    "weight_max": 0.8612,
+    "trial": 0
+  },
+  {
+    "alpha": 0.3,
+    "beta": 0.5,
+    "avg_compression_ratio": 0.5519,
+    "avg_semantic_sim": 0.4462,
+    "pareto_score": 0.2463,
+    "weight_mean": 0.4734,
+    "weight_max": 0.6388,
+    "trial": 1
+  },
+  {
+    "alpha": 0.1,
+    "beta": 0.5,
+    "avg_compression_ratio": 0.5519,
+    "avg_semantic_sim": 0.4462,
+    "pareto_score": 0.2463,
+    "weight_mean": 0.5393,
+    "weight_max": 0.6715,
+    "trial": 2
+  },
+  {
+    "alpha": 0.1,
+    "beta": 0.1,
+    "avg_compression_ratio": 0.5519,
+    "avg_semantic_sim": 0.4462,
+    "pareto_score": 0.2463,
+    "weight_mean": 0.8366,
+    "weight_max": 0.9052,
+    "trial": 3
+  }
+]
