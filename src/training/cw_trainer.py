@@ -40,7 +40,7 @@ class CompressionWeightedSFTTrainer(SFTTrainer):
     def __init__(
         self,
         *args,
-        cw_alpha: float = 2.0,
+        cw_alpha: float = 1.0,
         compression_weights: Optional[list[float]] = None,
         **kwargs,
     ):
